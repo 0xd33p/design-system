@@ -189,6 +189,29 @@ async function verifyServerRenderedHtml(fixture: Fixture): Promise<void> {
     /class="[^"]*_button_/.test(html),
     `${fixture.name}: server HTML missing compiled Button classes`,
   )
+  check(
+    html.includes('id="server-note"') &&
+      html.includes('for="server-note"') &&
+      html.includes('aria-describedby="server-note-description"'),
+    `${fixture.name}: server HTML missing Field wiring for server-note textarea`,
+  )
+  check(
+    /class="[^"]*_textarea_/.test(html),
+    `${fixture.name}: server HTML missing compiled Textarea classes`,
+  )
+  check(
+    html.includes('id="server-permission-monitoring"') &&
+      html.includes('for="server-permission-monitoring"'),
+    `${fixture.name}: server HTML missing checkbox id and label association`,
+  )
+  check(
+    /class="[^"]*_option_/.test(html),
+    `${fixture.name}: server HTML missing compiled Checkbox classes`,
+  )
+  check(
+    html.includes('Theo dõi sự kiện') && html.includes('monitoring:read'),
+    `${fixture.name}: server HTML missing Checkbox label and description text`,
+  )
 }
 
 async function verifyViewport(
@@ -276,6 +299,83 @@ async function verifyViewport(
     check(
       inputStyle.radius === '12px',
       `${themeLabel}: input radius ${inputStyle.radius} !== 12px`,
+    )
+
+    const noteBody = page.getByLabel(/Note body/)
+    const textareaStyle = await noteBody.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return {
+        background: style.backgroundColor,
+        radius: style.borderRadius,
+        resize: style.resize,
+        height: element.getBoundingClientRect().height,
+      }
+    })
+    check(
+      textareaStyle.background === colors.surface,
+      `${themeLabel}: textarea background ${textareaStyle.background} !== ${colors.surface}`,
+    )
+    check(
+      textareaStyle.radius === '12px',
+      `${themeLabel}: textarea radius ${textareaStyle.radius} !== 12px`,
+    )
+    check(
+      textareaStyle.resize === 'vertical',
+      `${themeLabel}: textarea resize ${textareaStyle.resize} !== vertical`,
+    )
+    check(
+      textareaStyle.height >= 80,
+      `${themeLabel}: textarea height ${textareaStyle.height} < 80`,
+    )
+    await noteBody.fill('Line one\nLine two')
+    check(
+      (await noteBody.inputValue()) === 'Line one\nLine two',
+      `${themeLabel}: textarea value did not update`,
+    )
+
+    const monitoring = page.getByRole('checkbox', { name: /monitoring:read/ })
+    const admin = page.getByRole('checkbox', { name: /Admin/ })
+    const audit = page.getByRole('checkbox', { name: /audit:read/ })
+    check(
+      (await monitoring.count()) === 1 &&
+        (await admin.count()) === 1 &&
+        (await audit.count()) === 1,
+      `${themeLabel}: checkbox accessible names did not include label and description`,
+    )
+    check(
+      await audit.isDisabled(),
+      `${themeLabel}: audit checkbox is not disabled`,
+    )
+    await monitoring.uncheck()
+    check(
+      !(await monitoring.isChecked()),
+      `${themeLabel}: monitoring checkbox did not uncheck`,
+    )
+    await monitoring.check()
+    check(
+      await monitoring.isChecked(),
+      `${themeLabel}: monitoring checkbox did not check`,
+    )
+    await page.mouse.move(0, 0)
+    await page.waitForTimeout(200)
+    const checkboxStyle = await monitoring.evaluate((element) => {
+      const box = element.nextElementSibling
+      if (!(box instanceof HTMLElement)) {
+        return null
+      }
+      const style = getComputedStyle(box)
+      return {
+        background: style.backgroundColor,
+        width: box.getBoundingClientRect().width,
+      }
+    })
+    check(
+      checkboxStyle?.background === colors.primary,
+      `${themeLabel}: checked checkbox background ${checkboxStyle?.background} !== ${colors.primary}`,
+    )
+    check(
+      (checkboxStyle?.width ?? 0) >= 17,
+      `${themeLabel}: checkbox width ${checkboxStyle?.width} < 17`,
     )
 
     const bodyBackground = await page.evaluate(

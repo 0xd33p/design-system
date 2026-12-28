@@ -2,7 +2,7 @@
 
 `@0xd33p/ui` is a React 19 design system for React and Next.js apps. It ships plain CSS with CSS Modules, CSS custom property tokens, and [Base UI](https://base-ui.com) for accessible interactive behavior. No Tailwind, no shadcn/ui.
 
-The package is published to public npm as `@0xd33p/ui@0.2.0` under the [Apache License 2.0](LICENSE).
+The package is published to public npm as `@0xd33p/ui@0.3.0` under the [Apache License 2.0](LICENSE).
 
 > **Purpose & maintenance:** This file is the project front door: what the package is, its feature highlights, quick start, consumption guide, and checks. Keep it short, scannable, and current; update it when user-facing components, stack versions, setup commands, exports, or doc links change, and delete stale lines. Do not duplicate the component and styling contracts, architecture, or acceptance checklist from [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/FEATURES.md](docs/FEATURES.md); link to them instead.
 
@@ -21,9 +21,9 @@ Build a product-ready React design system (`@0xd33p/ui`) for React and Next.js c
 
 | Area | What you get |
 | --- | --- |
-| 🎨 Components | `Button`, `Input`, `Field`, `Dialog`, and `DialogClose` with typed props, sizes, variants, loading and invalid states, custom `render` elements, and accessible Base UI dialog behavior |
+| 🎨 Components | `Button`, `Input`, `Textarea`, `Checkbox`, `Field`, `Dialog`, and `DialogClose` with typed props, sizes, variants, loading, invalid, checked, and disabled states, custom `render` elements, and accessible Base UI dialog behavior |
 | 🌗 Tokens and themes | Primitive and semantic `--tdb-*` custom properties, light tokens on `:root`, dark tokens under `data-theme="dark"`, layered reset/base/component CSS, and CSS Modules with no color literals |
-| ⚡ React and Next.js | One versioned package serves React and Next App Router; `Button`, `Input`, and `Field` render from Server Components; `"use client"` appears only in the Dialog module; no `next/*` imports |
+| ⚡ React and Next.js | One versioned package serves React and Next App Router; `Button`, `Input`, `Textarea`, `Checkbox`, and `Field` render from Server Components; `"use client"` appears only in the Dialog module; no `next/*` imports |
 | 🧪 Storybook and a11y | Storybook 11 docs with light/dark toolbar, CSF stories and `play` interaction tests, a11y addon, and axe checks for every story in both themes |
 | 📦 Consumer fixtures and packaging | React + Vite and Next App Router fixtures at 390px and 1440px, plus a packed-tarball consumer check covering layout, Node SSR, and Vite build |
 | 🚀 Releases | Tag-triggered GitHub Actions release workflow that verifies the tag matches the package version, runs every check, and publishes `@0xd33p/ui` to public npm with trusted publishing (OIDC) |
@@ -85,11 +85,19 @@ bun add @0xd33p/ui
 npm install @0xd33p/ui
 ```
 
-Import the stylesheet once in your app entry (or root layout), then import components from the package root or subpaths (`@0xd33p/ui/button`, `@0xd33p/ui/input`, `@0xd33p/ui/field`, `@0xd33p/ui/dialog`).
+Import the stylesheet once in your app entry (or root layout), then import components from the package root or subpaths (`@0xd33p/ui/button`, `@0xd33p/ui/input`, `@0xd33p/ui/textarea`, `@0xd33p/ui/checkbox`, `@0xd33p/ui/field`, `@0xd33p/ui/dialog`).
 
 ```tsx
 import '@0xd33p/ui/styles.css'
-import { Button, Dialog, DialogClose, Field, Input } from '@0xd33p/ui'
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  DialogClose,
+  Field,
+  Input,
+  Textarea,
+} from '@0xd33p/ui'
 
 export function SignInForm({ emailError }: { emailError?: string }) {
   return (
@@ -103,6 +111,14 @@ export function SignInForm({ emailError }: { emailError?: string }) {
       >
         <Input type="email" autoComplete="email" />
       </Field>
+      <Field id="note-body" label="Note body" description="Visible to workspace members.">
+        <Textarea rows={4} />
+      </Field>
+      <Checkbox
+        id="email-notifications"
+        label="Email notifications"
+        description="Send a summary each morning."
+      />
       <Button type="submit">Continue</Button>
       <Dialog
         trigger={<Button variant="secondary">Invite a teammate</Button>}
@@ -136,15 +152,17 @@ Add `class="tdb-root"` to the app root if you want the system font, text color, 
 
 - `Button`: variants `primary | secondary | ghost | danger`, sizes `sm | md | lg | icon`, `loading`, `disabled`, native button props. Pass `render` to swap the element, for example `render={<a href="/docs" />}` or `render={<Link href="/docs" />}`. The `render` target receives the shared button classes and ARIA state; `type` is not forwarded.
 - `Input`: native input, sizes `sm | md | lg`, `invalid` (sets `aria-invalid` and `data-invalid`), native input props.
-- `Field`: server-safe layout that requires an explicit `id` and wires the label and single child control. It injects `id`, `required`, `aria-invalid`, and a merged `aria-describedby` (`<id>-description`, `<id>-error`) into the child via `cloneElement`; `children` must accept those props, as `Input` and native `<input>` do. No `useId` or client boundary is needed.
+- `Textarea`: native textarea with the same sizes and states as `Input`, `rows` and refs passthrough, vertical resizing, a default minimum height, and `Field` wiring compatibility.
+- `Checkbox`: native checkbox with explicit `id`, `label`, and optional `description`; controlled and uncontrolled use, disabled, refs, and ARIA props pass through. The accessible name includes the visible label and secondary text.
+- `Field`: server-safe layout that requires an explicit `id` and wires the label and single child control. It injects `id`, `required`, `aria-invalid`, and a merged `aria-describedby` (`<id>-description`, `<id>-error`) into the child via `cloneElement`; `children` must accept those props, as `Input`, `Textarea`, and native `<input>` do. No `useId` or client boundary is needed.
 - `Dialog`: Base UI dialog with trigger, portal, backdrop, popup, title, description, close button, footer, sizes `sm | md | lg`, and optional controlled `open` / `onOpenChange`. `DialogClose` closes the dialog and accepts `render` to wrap a `Button`.
 
 ### Next.js App Router
 
-`@0xd33p/ui` builds per-module outputs with no `next/*` imports. Only interactive modules carry `"use client"`: currently `components/Dialog/Dialog.js`. `Button`, `Input`, and `Field` have no directive and render in Server Components; the Next fixture prerenders them in `app/page.tsx`.
+`@0xd33p/ui` builds per-module outputs with no `next/*` imports. Only interactive modules carry `"use client"`: currently `components/Dialog/Dialog.js`. `Button`, `Input`, `Textarea`, `Checkbox`, and `Field` have no directive and render in Server Components; the Next fixture prerenders them in `app/page.tsx`.
 
 - Import `@0xd33p/ui/styles.css` once in `app/layout.tsx`.
-- Use `Button`, `Input`, and `Field` directly in Server Components. Event handlers still require a Client Component.
+- Use `Button`, `Input`, `Textarea`, `Checkbox`, and `Field` directly in Server Components. Event handlers still require a Client Component.
 - Render `Dialog` (and event-driven controls) from a file marked `"use client"`.
 - For links, pass a Next `Link` through `Button`'s `render` prop: `<Button variant="secondary" render={<Link href="/settings" />}>Settings</Button>`. A dedicated `@0xd33p/ui/next` adapter is not needed for this and remains an option if more Next-specific behavior is added later.
 
@@ -153,7 +171,7 @@ Add `class="tdb-root"` to the app root if you want the system font, text color, 
 1. Create `packages/ui/src/components/Name/` with `Name.tsx`, `Name.module.css`, and `index.ts`.
 2. Style with CSS Modules inside `@layer tdb.components`; use only semantic `--tdb-*` tokens, never hex/rgb literals.
 3. Add `"use client"` only if the module uses hooks, context, or interactive Base UI primitives. Keep server-safe components free of hooks and effects.
-4. Export the component and its types from `src/index.ts`; add a subpath in `packages/ui/package.json` `exports` if it should be importable directly.
+4. Export the component and its types from `src/index.ts`; add its `index.ts` entry to `packages/ui/vite.config.ts` and a subpath in `packages/ui/package.json` `exports` if it should be importable directly.
 5. Add CSF stories under `apps/docs/src/stories/` covering states and interactions, then run `bun run lint`, `bun run typecheck`, `bun run build-storybook`, `bun run test:storybook`, and `bun run test:a11y`.
 
 ## 🧪 Checks and acceptance

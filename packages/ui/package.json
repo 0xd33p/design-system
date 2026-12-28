@@ -1,6 +1,6 @@
 {
   "name": "@0xd33p/ui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "TDB UI: accessible React 19 design system with CSS Modules, tokens, and Base UI primitives.",
   "license": "Apache-2.0",
   "repository": {
@@ -33,6 +33,14 @@
     "./input": {
       "types": "./dist/components/Input/index.d.ts",
       "import": "./dist/components/Input/index.js"
+    },
+    "./textarea": {
+      "types": "./dist/components/Textarea/index.d.ts",
+      "import": "./dist/components/Textarea/index.js"
+    },
+    "./checkbox": {
+      "types": "./dist/components/Checkbox/index.d.ts",
+      "import": "./dist/components/Checkbox/index.js"
     },
     "./field": {
       "types": "./dist/components/Field/index.d.ts",

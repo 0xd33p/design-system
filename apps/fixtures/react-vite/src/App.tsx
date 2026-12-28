@@ -1,9 +1,18 @@
 import { useState, type FormEvent } from 'react'
-import { Button, Dialog, DialogClose, Field, Input } from '@0xd33p/ui'
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  DialogClose,
+  Field,
+  Input,
+  Textarea,
+} from '@0xd33p/ui'
 import { ThemeToggle } from './ThemeToggle'
 
 export function App() {
   const [name, setName] = useState('')
+  const [note, setNote] = useState('')
   const [savedName, setSavedName] = useState<string | null>(null)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -18,8 +27,8 @@ export function App() {
           <p className="eyebrow">@0xd33p/ui · React + Vite</p>
           <h1>Design system in practice</h1>
           <p className="lede">
-            Buttons, inputs, fields, and dialogs built with semantic tokens and
-            accessible primitives.
+            Buttons, inputs, textareas, checkboxes, fields, and dialogs built
+            with semantic tokens and accessible primitives.
           </p>
         </div>
         <ThemeToggle />
@@ -78,6 +87,43 @@ export function App() {
           >
             <Input defaultValue="tdb-core" disabled />
           </Field>
+          <Field
+            id="note-body"
+            label="Note body"
+            description="Supports multi-line note content."
+          >
+            <Textarea
+              rows={4}
+              placeholder="Write a note..."
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+            />
+          </Field>
+          <fieldset className="checkbox-group">
+            <legend>Permissions</legend>
+            <Checkbox
+              id="permission-monitoring"
+              name="permissions"
+              value="monitoring:read"
+              label="Theo dõi sự kiện"
+              description="monitoring:read"
+            />
+            <Checkbox
+              id="permission-admin"
+              name="permissions"
+              value="admin"
+              label="Quản trị viên"
+              description="Admin"
+            />
+            <Checkbox
+              id="permission-audit"
+              name="permissions"
+              value="audit:read"
+              label="Kiểm toán"
+              description="audit:read"
+              disabled
+            />
+          </fieldset>
           <div className="row">
             <Button type="submit">Save profile</Button>
           </div>

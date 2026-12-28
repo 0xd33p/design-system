@@ -16,7 +16,7 @@ Build a product-ready React design system (`@0xd33p/ui`) for React and Next.js c
 
 ## Repository layout
 
-- `packages/ui/` is the `@0xd33p/ui` package at `0.2.0` under Apache-2.0, published to public npm, with ESM-only output, per-module JavaScript, declarations, and a separate `dist/styles.css` export. Components live under `packages/ui/src/components/<Name>/`; shared styles and tokens live under `src/styles/` and `src/tokens/`. The tarball ships `dist` and `LICENSE`.
+- `packages/ui/` is the `@0xd33p/ui` package at `0.3.0` under Apache-2.0, published to public npm, with ESM-only output, per-module JavaScript, declarations, and a separate `dist/styles.css` export. Components live under `packages/ui/src/components/<Name>/`; shared styles and tokens live under `src/styles/` and `src/tokens/`. The tarball ships `dist` and `LICENSE`.
 - `apps/docs/` is the Storybook 11 documentation app with CSF stories, interaction tests, the a11y addon, and a committed `storybook.lock`.
 - `apps/fixtures/react-vite/` is the React + Vite consumer fixture on port 4173; `apps/fixtures/next-app/` is the Next 16 App Router consumer fixture on port 4174.
 - `scripts/` holds the browser checks: `check-a11y.ts` builds on Storybook, `check-pack.ts` packs and consumes a temporary tarball, and `check-fixtures.ts` drives both built fixtures with Playwright.
