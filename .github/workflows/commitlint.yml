@@ -24,13 +24,9 @@ jobs:
         env:
           FROM: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           TO: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          BASELINE: f4fb744d6bb459bbcb1ce13651293c8f63c2d6ed
         run: |
-          if [ -z "$FROM" ] || [ "$FROM" = "0000000000000000000000000000000000000000" ] || ! git merge-base --is-ancestor "$FROM" "$TO" 2>/dev/null; then
-            if git rev-parse --verify --quiet "$TO^" >/dev/null; then
-              FROM="$(git rev-parse "$TO^")"
-            else
-              bunx commitlint --last --verbose
-              exit $?
-            fi
+          if [ -z "$FROM" ] || [ "$FROM" = "0000000000000000000000000000000000000000" ] || ! git merge-base --is-ancestor "$FROM" "$TO" || ! git merge-base --is-ancestor "$BASELINE" "$FROM"; then
+            FROM="$BASELINE"
           fi
           bunx commitlint --from "$FROM" --to "$TO" --verbose
