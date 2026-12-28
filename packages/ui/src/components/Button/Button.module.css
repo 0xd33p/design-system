@@ -1,0 +1,167 @@
+@layer tdb.components {
+  .button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tdb-space-2);
+    border: 1px solid transparent;
+    border-radius: var(--tdb-radius-md);
+    font-family: var(--tdb-font-sans);
+    font-weight: var(--tdb-weight-bold);
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    vertical-align: middle;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--tdb-duration-fast) var(--tdb-ease-standard),
+      border-color var(--tdb-duration-fast) var(--tdb-ease-standard),
+      color var(--tdb-duration-fast) var(--tdb-ease-standard),
+      box-shadow var(--tdb-duration-fast) var(--tdb-ease-standard),
+      transform var(--tdb-duration-fast) var(--tdb-ease-standard);
+  }
+
+  .button:active:not(:disabled):not([aria-disabled='true']) {
+    transform: translateY(1px);
+  }
+
+  .button:focus-visible {
+    outline: 2px solid var(--tdb-color-focus-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--tdb-color-focus);
+  }
+
+  .primary {
+    color: var(--tdb-color-on-primary);
+    background-color: var(--tdb-color-primary);
+    border-color: var(--tdb-color-primary);
+  }
+
+  .primary:hover:not(:disabled):not([aria-disabled='true']) {
+    background-color: var(--tdb-color-primary-hover);
+    border-color: var(--tdb-color-primary-hover);
+  }
+
+  .primary:active:not(:disabled):not([aria-disabled='true']) {
+    background-color: var(--tdb-color-primary-active);
+    border-color: var(--tdb-color-primary-active);
+  }
+
+  .secondary {
+    color: var(--tdb-color-text);
+    background-color: var(--tdb-color-surface);
+    border-color: var(--tdb-color-border-strong);
+    box-shadow: var(--tdb-shadow-sm);
+  }
+
+  .secondary:hover:not(:disabled):not([aria-disabled='true']) {
+    background-color: var(--tdb-color-surface-muted);
+    border-color: var(--tdb-color-border-hover);
+  }
+
+  .secondary:active:not(:disabled):not([aria-disabled='true']) {
+    background-color: var(--tdb-color-primary-soft);
+    border-color: var(--tdb-color-primary-border);
+  }
+
+  .ghost {
+    color: var(--tdb-color-text);
+    background-color: transparent;
+    border-color: transparent;
+  }
+
+  .ghost:hover:not(:disabled):not([aria-disabled='true']) {
+    color: var(--tdb-color-primary);
+    background-color: var(--tdb-color-primary-soft);
+  }
+
+  .ghost:active:not(:disabled):not([aria-disabled='true']) {
+    color: var(--tdb-color-primary);
+    background-color: var(--tdb-color-primary-soft-hover);
+  }
+
+  .danger {
+    color: var(--tdb-color-on-danger);
+    background-color: var(--tdb-color-danger);
+    border-color: var(--tdb-color-danger);
+  }
+
+  .danger:hover:not(:disabled):not([aria-disabled='true']) {
+    background-color: var(--tdb-color-danger-hover);
+    border-color: var(--tdb-color-danger-hover);
+  }
+
+  .danger:active:not(:disabled):not([aria-disabled='true']) {
+    background-color: var(--tdb-color-danger-active);
+    border-color: var(--tdb-color-danger-active);
+  }
+
+  .button:disabled,
+  .button[aria-disabled='true'] {
+    color: var(--tdb-color-disabled-text);
+    background-color: var(--tdb-color-disabled-bg);
+    border-color: var(--tdb-color-disabled-border);
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .sm {
+    min-height: 2rem;
+    padding: 0 var(--tdb-space-3);
+    border-radius: var(--tdb-radius-sm);
+    font-size: var(--tdb-text-sm);
+  }
+
+  .md {
+    min-height: 2.5rem;
+    padding: 0 var(--tdb-space-4);
+    font-size: var(--tdb-text-md);
+  }
+
+  .lg {
+    min-height: 3rem;
+    padding: 0 var(--tdb-space-5);
+    font-size: var(--tdb-text-lg);
+  }
+
+  .icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    font-size: var(--tdb-text-xl);
+  }
+
+  .spinner {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: var(--tdb-radius-full);
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .button {
+      transition: none;
+    }
+
+    .button:active:not(:disabled):not([aria-disabled='true']) {
+      transform: none;
+    }
+
+    .spinner {
+      animation-duration: 1.6s;
+    }
+  }
+}

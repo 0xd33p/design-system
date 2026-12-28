@@ -1,0 +1,29 @@
+@layer tdb.reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+}
+
+@layer tdb.base {
+  .tdb-root {
+    font-family: var(--tdb-font-sans);
+    color: var(--tdb-color-text);
+    background-color: var(--tdb-color-bg);
+    line-height: var(--tdb-leading-normal);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .tdb-root ::selection {
+    background: var(--tdb-color-selection);
+  }
+}

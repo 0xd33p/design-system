@@ -1,0 +1,36 @@
+@layer tdb.components {
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tdb-space-2);
+    font-family: var(--tdb-font-sans);
+  }
+
+  .label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.125rem;
+    align-self: flex-start;
+    color: var(--tdb-color-text);
+    font-size: var(--tdb-text-sm);
+    font-weight: var(--tdb-weight-bold);
+    line-height: var(--tdb-leading-tight);
+  }
+
+  .required {
+    color: var(--tdb-color-danger);
+  }
+
+  .description {
+    color: var(--tdb-color-text-muted);
+    font-size: var(--tdb-text-xs);
+    line-height: var(--tdb-leading-normal);
+  }
+
+  .error {
+    color: var(--tdb-color-danger);
+    font-size: var(--tdb-text-xs);
+    font-weight: var(--tdb-weight-medium);
+    line-height: var(--tdb-leading-normal);
+  }
+}
