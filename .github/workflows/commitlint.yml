@@ -25,7 +25,12 @@ jobs:
           FROM: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           TO: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         run: |
-          if [ -z "$FROM" ] || [ "$FROM" = "0000000000000000000000000000000000000000" ] || ! git merge-base --is-ancestor "$FROM" "$TO"; then
-            FROM="$(git rev-parse "$TO^" 2>/dev/null || echo "$TO")"
+          if [ -z "$FROM" ] || [ "$FROM" = "0000000000000000000000000000000000000000" ] || ! git merge-base --is-ancestor "$FROM" "$TO" 2>/dev/null; then
+            if git rev-parse --verify --quiet "$TO^" >/dev/null; then
+              FROM="$(git rev-parse "$TO^")"
+            else
+              bunx commitlint --last --verbose
+              exit $?
+            fi
           fi
           bunx commitlint --from "$FROM" --to "$TO" --verbose
