@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues and specs live as GitHub issues in `0xd33p/tdb-design-system` via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues and specs live as GitHub issues in `0xd33p/design-system` via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
