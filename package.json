@@ -18,7 +18,7 @@
     "test:a11y": "bun run --filter @tdb/ui build && bun run --filter @tdb/docs build-storybook && bun run scripts/check-a11y.ts",
     "test:pack": "bun run --filter @tdb/ui build && bun run scripts/check-pack.ts",
     "test:storybook": "bun run --filter @tdb/ui build && bun run --filter @tdb/docs test-storybook",
-    "typecheck": "tsc -p tsconfig.json && bun run --filter '*' typecheck"
+    "typecheck": "bun run --filter @tdb/ui build && tsc -p tsconfig.json && bun run --filter '*' typecheck"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
