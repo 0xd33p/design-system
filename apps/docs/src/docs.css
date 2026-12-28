@@ -1,0 +1,39 @@
+@import '@tdb/ui/styles.css';
+
+body {
+  margin: 0;
+  background-color: var(--tdb-color-bg);
+}
+
+.docs-surface {
+  min-height: 100vh;
+  padding: var(--tdb-space-6);
+  background-color: var(--tdb-color-bg);
+  color: var(--tdb-color-text);
+  font-family: var(--tdb-font-sans);
+}
+
+.docs-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tdb-space-5);
+  width: min(100%, 26rem);
+}
+
+.docs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tdb-space-3);
+}
+
+.docs-prose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tdb-space-3);
+  max-width: 60ch;
+}
+
+.docs-prose p {
+  margin: 0;
+}
