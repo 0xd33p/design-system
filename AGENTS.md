@@ -16,12 +16,12 @@ Build a product-ready React design system (`@0xd33p/ui`) for React and Next.js c
 
 ## Repository layout
 
-- `packages/ui/` is the `@0xd33p/ui` package at `0.1.0` under Apache-2.0, published to GitHub Packages, with ESM-only output, per-module JavaScript, declarations, and a separate `dist/styles.css` export. Components live under `packages/ui/src/components/<Name>/`; shared styles and tokens live under `src/styles/` and `src/tokens/`. The tarball ships `dist` and `LICENSE`.
+- `packages/ui/` is the `@0xd33p/ui` package at `0.2.0` under Apache-2.0, published to public npm, with ESM-only output, per-module JavaScript, declarations, and a separate `dist/styles.css` export. Components live under `packages/ui/src/components/<Name>/`; shared styles and tokens live under `src/styles/` and `src/tokens/`. The tarball ships `dist` and `LICENSE`.
 - `apps/docs/` is the Storybook 11 documentation app with CSF stories, interaction tests, the a11y addon, and a committed `storybook.lock`.
 - `apps/fixtures/react-vite/` is the React + Vite consumer fixture on port 4173; `apps/fixtures/next-app/` is the Next 16 App Router consumer fixture on port 4174.
 - `scripts/` holds the browser checks: `check-a11y.ts` builds on Storybook, `check-pack.ts` packs and consumes a temporary tarball, and `check-fixtures.ts` drives both built fixtures with Playwright.
 - Root `package.json`, `bun.lock`, `tsconfig*.json`, `.oxlintrc.json`, `lefthook.yml`, and `commitlint.config.ts` hold workspace scripts, shared compiler and lint settings, and commit-message tooling.
-- `.github/workflows/ci.yml` runs every check; `.github/workflows/commitlint.yml` lints commit messages; `.github/workflows/release.yml` verifies a pushed `v*` tag against `packages/ui/package.json`, runs every check, and publishes `@0xd33p/ui` to GitHub Packages.
+- `.github/workflows/ci.yml` runs every check; `.github/workflows/commitlint.yml` lints commit messages; `.github/workflows/release.yml` verifies a pushed `v*` tag against `packages/ui/package.json`, runs every check, and publishes `@0xd33p/ui` to public npm with trusted publishing (OIDC).
 
 ## Documentation
 
@@ -81,7 +81,7 @@ Install git hooks once per clone with `bunx lefthook install`.
 - Run the relevant checks before pushing; PRs must pass `CI` and `Commitlint`.
 - Merge with rebase so every commit keeps a compliant commitlint header. Never squash or create a merge commit with a non-compliant message, and never rewrite baseline `f4fb744`.
 - Reference `Closes #<n>` in the PR body; after merge, comment the result and verify or close the issue as described in `docs/agents/issue-tracker.md`.
-- Releases: bump the version in `packages/ui/package.json`, merge the change to `main`, then push the matching tag `vX.Y.Z`; `.github/workflows/release.yml` runs the checks and publishes to GitHub Packages using `GITHUB_TOKEN`. Never move or reuse a published tag.
+- Releases: bump the version in `packages/ui/package.json`, merge the change to `main`, then push the matching tag `vX.Y.Z`; `.github/workflows/release.yml` runs the checks and publishes to public npm using trusted publishing (OIDC) with no stored token. Never move or reuse a published tag.
 
 ## Local cleanup
 
