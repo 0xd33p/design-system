@@ -154,7 +154,7 @@ Both fixtures resolve `@0xd33p/ui` through the workspace and therefore consume i
 | --- | --- |
 | Service Name | `@base-ui/react` (package dependency) |
 | Purpose | Accessible interactive primitives behind `Dialog` and `DialogClose` |
-| Integration Method | Imported from the published GitHub Packages package and externalized from the `@0xd33p/ui` bundle |
+| Integration Method | Imported from the published npm package and externalized from the `@0xd33p/ui` bundle |
 
 The package makes no network requests and integrates no external services. `react` and `react-dom` are peer dependencies supplied by the consumer. Next.js integration uses public component and `render` APIs only; the package contains no `next/*` imports.
 
