@@ -12,6 +12,9 @@ import { join, relative, resolve } from 'node:path'
 
 const repoRoot = resolve(import.meta.dirname, '..')
 const packageDir = join(repoRoot, 'packages/ui')
+const uiPackage = JSON.parse(
+  readFileSync(join(packageDir, 'package.json'), 'utf8'),
+) as { name: string; version: string }
 const workDir = resolve('/tmp/opencode/design-system/pack-test')
 const packDir = join(workDir, 'pack')
 const consumerDir = join(workDir, 'consumer')
@@ -215,9 +218,12 @@ const installedManifest = JSON.parse(
   readFileSync(join(installedUiDir, 'package.json'), 'utf8'),
 ) as { name: string; version: string; license: string }
 
-if (installedManifest.name !== '@0xd33p/ui' || installedManifest.version !== '0.1.0') {
+if (
+  installedManifest.name !== uiPackage.name ||
+  installedManifest.version !== uiPackage.version
+) {
   fail(
-    `Unexpected installed package: ${installedManifest.name}@${installedManifest.version}`,
+    `Unexpected installed package: ${installedManifest.name}@${installedManifest.version}, expected ${uiPackage.name}@${uiPackage.version}`,
   )
 }
 

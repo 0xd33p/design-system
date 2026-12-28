@@ -75,6 +75,8 @@ if (!address || typeof address === 'string') {
 }
 
 const baseUrl = `http://127.0.0.1:${address.port}`
+const globals = (theme: 'light' | 'dark') =>
+  encodeURIComponent(`theme:${theme};a11y.manual:!true`)
 const browser = await chromium.launch()
 const failures: string[] = []
 let renders = 0
@@ -92,7 +94,7 @@ try {
       page.on('pageerror', onPageError)
 
       await page.goto(
-        `${baseUrl}/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story&globals=theme:${theme}`,
+        `${baseUrl}/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story&globals=${globals(theme)}`,
         { waitUntil: 'load' },
       )
 
