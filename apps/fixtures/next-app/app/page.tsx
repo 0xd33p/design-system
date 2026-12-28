@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Button, Field, Input } from '@tdb/ui'
+import { Button, Field, Input } from '@0xd33p/ui'
 import { InteractiveDemo } from './components/InteractiveDemo'
 import { ThemeToggle } from './components/ThemeToggle'
 
@@ -8,7 +8,7 @@ export default function HomePage() {
     <main className="page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">@tdb/ui · Next App Router</p>
+          <p className="eyebrow">@0xd33p/ui · Next App Router</p>
           <h1>Server-rendered components, client interactions</h1>
           <p className="lede">
             Button, Input, and Field render in this Server Component. Dialog and

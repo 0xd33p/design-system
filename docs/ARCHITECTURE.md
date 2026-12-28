@@ -1,6 +1,6 @@
 # Architecture Overview
 
-TDB UI is a Bun workspace monorepo for the `@tdb/ui` React 19 design system. It ships plain CSS with CSS Modules, CSS custom property tokens, and Base UI primitives to React and Next.js App Router consumers from one versioned package. This document is a living map that gives agents and contributors a quick, comprehensive understanding of the codebase for navigation and effective contribution; update it as the system evolves.
+TDB UI is a Bun workspace monorepo for the `@0xd33p/ui` React 19 design system. It ships plain CSS with CSS Modules, CSS custom property tokens, and Base UI primitives to React and Next.js App Router consumers from one versioned package. This document is a living map that gives agents and contributors a quick, comprehensive understanding of the codebase for navigation and effective contribution; update it as the system evolves.
 
 > **Maintenance:** Keep this file lean and current. Record only what is important, durable, and non-obvious enough to change how someone understands or changes the system; merge or rewrite entries as facts change and delete stale content. Feature behaviour belongs in issues, specs, and [FEATURES.md](FEATURES.md); hard-to-reverse trade-offs belong in `docs/adr/`. When in doubt, leave it out.
 
@@ -27,16 +27,17 @@ This section maps the repository by architectural layer and major functional are
 
 ```text
 .
-├── packages/ui/                  # @tdb/ui package
+├── packages/ui/                  # @0xd33p/ui package
 │   ├── src/
 │   │   ├── components/           # Button, Input, Field, Dialog
 │   │   ├── styles/               # index.css, reset.css
 │   │   ├── tokens/               # tokens.css
 │   │   ├── lib/                  # cx helper
 │   │   └── index.ts              # Public exports
+│   ├── LICENSE                   # Apache-2.0 text shipped in the tarball
 │   ├── vite.config.ts            # ESM library build, preserveModules, styles entry
 │   ├── tsconfig*.json
-│   └── package.json              # Exports map, private: true, peer dependencies
+│   └── package.json              # Exports map, peer dependencies, publishConfig
 ├── apps/docs/                    # Storybook 11 documentation app
 │   ├── src/stories/              # CSF stories and interaction play functions
 │   ├── .storybook/               # main, preview, committed storybook.lock
@@ -49,8 +50,9 @@ This section maps the repository by architectural layer and major functional are
 │   ├── ARCHITECTURE.md           # This file
 │   ├── FEATURES.md               # Feature acceptance checklist
 │   └── agents/                   # Issue-tracker, triage, and domain workflow docs
-├── .github/workflows/            # CI and commitlint
+├── .github/workflows/            # CI, commitlint, and release
 ├── package.json, bun.lock        # Workspace scripts and pinned tooling
+├── LICENSE                       # Apache-2.0 license
 ├── lefthook.yml, commitlint.config.ts
 ├── tsconfig.base.json, tsconfig.json, .oxlintrc.json
 ├── AGENTS.md
@@ -62,8 +64,8 @@ This section maps the repository by architectural layer and major functional are
 ```mermaid
 flowchart LR
     Source["packages/ui/src<br/>components • tokens • styles"]
-    Dist["@tdb/ui dist<br/>per-module ESM • d.ts • styles.css"]
-    Consumer["React or Next.js consumer<br/>imports @tdb/ui + @tdb/ui/styles.css"]
+    Dist["@0xd33p/ui dist<br/>per-module ESM • d.ts • styles.css"]
+    Consumer["React or Next.js consumer<br/>imports @0xd33p/ui + @0xd33p/ui/styles.css"]
     BaseUI["@base-ui/react<br/>interactive primitives"]
     React["react / react-dom<br/>peer dependencies"]
     Storybook["apps/docs<br/>Storybook 11"]
@@ -84,18 +86,18 @@ The package is built once into `packages/ui/dist`; Storybook, the fixtures, and 
 
 ## 3. Core Components
 
-### 3.1 `@tdb/ui` package
+### 3.1 `@0xd33p/ui` package
 
-- **Name:** `@tdb/ui` (`0.1.0`, `"private": true`)
+- **Name:** `@0xd33p/ui` (`0.1.0`, Apache-2.0)
 - **Description:** ESM-only React component library with TypeScript declarations, CSS Modules styles compiled into a single stylesheet, light and dark token themes, and Base UI behavior for interactive primitives.
 - **Technologies:** React 19.3, TypeScript 7.1, Vite 8.4, `@base-ui/react` 1.10
-- **Distribution:** workspace package consumed through `dist` exports; published only after a registry target is chosen and `"private": true` is removed
+- **Distribution:** GitHub Packages (`https://npm.pkg.github.com`), not public npm; the tarball ships `dist` and `LICENSE`, and consumers install through the `@0xd33p` scope with authentication
 
 **Build and export contract:**
 
 - `bun run build` runs the Vite library build and `tsc` declaration emit. `dist` contains per-module `.js` files, matching `.d.ts` files, sourcemaps, and one `dist/styles.css`.
-- The package `exports` map exposes the root and component subpaths (`@tdb/ui`, `@tdb/ui/button`, `@tdb/ui/input`, `@tdb/ui/field`, `@tdb/ui/dialog`) plus `@tdb/ui/styles.css`.
-- JavaScript entry points never import CSS. Consumers import `@tdb/ui/styles.css` once in the app entry or Next root layout.
+- The package `exports` map exposes the root and component subpaths (`@0xd33p/ui`, `@0xd33p/ui/button`, `@0xd33p/ui/input`, `@0xd33p/ui/field`, `@0xd33p/ui/dialog`) plus `@0xd33p/ui/styles.css`.
+- JavaScript entry points never import CSS. Consumers import `@0xd33p/ui/styles.css` once in the app entry or Next root layout.
 - `react`, `react-dom`, and `@base-ui/react` are externalized. `react` and `react-dom` are peer dependencies (`>=19.0.0`); `@base-ui/react` is the only runtime dependency.
 - `"use client"` is emitted only in `dist/components/Dialog/Dialog.js`. `Button`, `Input`, and `Field` carry no directive and have no `next/*` imports, so Next Server Components can render them.
 
@@ -115,7 +117,7 @@ The package is built once into `packages/ui/dist`; Storybook, the fixtures, and 
 
 ### 3.2 Storybook documentation
 
-- **Name:** `@tdb/docs` under `apps/docs`
+- **Name:** `@0xd33p/docs` under `apps/docs`
 - **Description:** Storybook 11 React + Vite documentation app for the package. CSF stories live under `apps/docs/src/stories/` and cover component states, variants, and interaction contracts.
 - **Technologies:** Storybook 11.1, `@storybook/react-vite`, `@storybook/addon-a11y`, `@storybook/addon-vitest`, Vitest 5.1 browser mode with Playwright Chromium
 - **Behavior:** the preview toolbar switches a global light/dark theme that sets `data-theme` and wraps stories in `.tdb-root`; the a11y addon runs with `test: 'error'`. Story `play` functions verify disabled/loading states, dialog open/close, Escape focus return, and Field ARIA wiring. The committed `apps/docs/.storybook/storybook.lock` records Storybook CLI runs and must not be edited by hand.
@@ -124,17 +126,17 @@ The package is built once into `packages/ui/dist`; Storybook, the fixtures, and 
 
 | Fixture | Description | What it proves |
 | --- | --- | --- |
-| `apps/fixtures/react-vite` | React + Vite app on port `4173` | Workspace import of `@tdb/ui` and `@tdb/ui/styles.css`, component rendering, theme toggle, form submission, and dialog interaction in a client-rendered app |
-| `apps/fixtures/next-app` | Next 16 App Router app on port `4174` | `Button`, `Input`, and `Field` render from a Server Component (`app/page.tsx`); `Dialog` and stateful examples live behind `"use client"` modules; `@tdb/ui/styles.css` is imported in `app/layout.tsx`; Next `Link` is passed through `Button`'s `render` prop |
+| `apps/fixtures/react-vite` | React + Vite app on port `4173` | Workspace import of `@0xd33p/ui` and `@0xd33p/ui/styles.css`, component rendering, theme toggle, form submission, and dialog interaction in a client-rendered app |
+| `apps/fixtures/next-app` | Next 16 App Router app on port `4174` | `Button`, `Input`, and `Field` render from a Server Component (`app/page.tsx`); `Dialog` and stateful examples live behind `"use client"` modules; `@0xd33p/ui/styles.css` is imported in `app/layout.tsx`; Next `Link` is passed through `Button`'s `render` prop |
 
-Both fixtures resolve `@tdb/ui` through the workspace and therefore consume its built `dist` exports. The browser check serves the production fixture builds rather than dev servers.
+Both fixtures resolve `@0xd33p/ui` through the workspace and therefore consume its built `dist` exports. The browser check serves the production fixture builds rather than dev servers.
 
 ### 3.4 Verification scripts
 
 | Script | Purpose |
 | --- | --- |
 | `scripts/check-a11y.ts` | Serves the built static Storybook, renders every story in light and dark, runs axe, and fails on serious/critical violations or page errors |
-| `scripts/check-pack.ts` | Packs `@tdb/ui` into a temporary tarball under `/tmp/opencode/design-system/pack-test`, installs it in a throwaway consumer, checks the package layout and RSC boundary, runs Node SSR rendering, and builds the consumer with Vite |
+| `scripts/check-pack.ts` | Packs `@0xd33p/ui` into a temporary tarball under `/tmp/opencode/design-system/pack-test`, installs it in a throwaway consumer, checks the package layout, license, and RSC boundary, runs Node SSR rendering, and builds the consumer with Vite |
 | `scripts/check-fixtures.ts` | Serves both built fixtures on ports `4173` and `4174`, drives Chromium at 390px and 1440px in light and dark, checks styles, interactions, overflow, next SSR HTML, and writes screenshots under `/tmp/opencode/design-system/screenshots` |
 
 ## 4. Data Stores
@@ -152,7 +154,7 @@ Both fixtures resolve `@tdb/ui` through the workspace and therefore consume its 
 | --- | --- |
 | Service Name | `@base-ui/react` (package dependency) |
 | Purpose | Accessible interactive primitives behind `Dialog` and `DialogClose` |
-| Integration Method | Imported from the published npm package and externalized from the `@tdb/ui` bundle |
+| Integration Method | Imported from the published GitHub Packages package and externalized from the `@0xd33p/ui` bundle |
 
 The package makes no network requests and integrates no external services. `react` and `react-dom` are peer dependencies supplied by the consumer. Next.js integration uses public component and `render` APIs only; the package contains no `next/*` imports.
 
@@ -160,22 +162,26 @@ The package makes no network requests and integrates no external services. `reac
 
 | Field | Value |
 | --- | --- |
-| Distribution | One versioned npm package (`@tdb/ui`), ESM-only with TypeScript declarations and a separate stylesheet export; currently `"private": true` and unpublished |
-| Key Services Used | Bun workspaces, Vite library build, Storybook static build, Playwright Chromium, GitHub Actions |
-| CI/CD Pipeline | GitHub Actions `CI` runs lint, typecheck, build, Storybook build and tests, a11y, pack, fixture builds, and fixture browser checks; `Commitlint` validates commit headers; Lefthook runs commitlint on `commit-msg` locally |
-| Monitoring & Logging | No runtime service to monitor; CI and local check command output only |
+| Distribution | One versioned GitHub Packages npm package (`@0xd33p/ui`), Apache-2.0, ESM-only with TypeScript declarations and a separate stylesheet export; not public npm |
+| Key Services Used | Bun workspaces, Vite library build, Storybook static build, Playwright Chromium, GitHub Actions, GitHub Packages |
+| CI/CD Pipeline | GitHub Actions `CI` runs lint, typecheck, build, Storybook build and tests, a11y, pack, fixture builds, and fixture browser checks; `Commitlint` validates commit headers; `Release` publishes matching `v*` tags to GitHub Packages after the same checks; Lefthook runs commitlint on `commit-msg` locally |
+| Monitoring & Logging | No runtime service to monitor; CI, release, and local check command output only |
 
 ### Configuration
 
 There are no runtime environment variables. Tooling defaults are fixed in workspace files: Storybook dev server on port `6106`, React fixture preview on `4173`, and Next fixture server on `4174`. `tsconfig.base.json` holds shared compiler options; `packages/ui/tsconfig.build.json` emits declarations.
 
+### Release pipeline
+
+`.github/workflows/release.yml` runs on pushed `v*` tags with `contents: read` and `packages: write`. It verifies the tag matches `packages/ui/package.json`, installs with a frozen lockfile, installs Playwright Chromium, runs every check in [Checks](#checks), then configures npm authentication with `GITHUB_TOKEN` for `https://npm.pkg.github.com` and publishes `packages/ui` with `npm publish`. No long-lived registry token is stored.
+
 ### Release checklist
 
-- [ ] Choose the registry target and remove `"private": true` from `packages/ui/package.json`.
-- [ ] Update `version` and any changelog or release notes required by the chosen registry process.
+- [ ] Update `version` in `packages/ui/package.json` and refresh `bun.lock` if workspace metadata changes.
 - [ ] Run every check in [Checks](#checks), including `bun run test:pack` and `bun run fixtures:check`.
-- [ ] Inspect the packed tarball layout: JS, `.d.ts`, `styles.css`, and `"use client"` only in `components/Dialog/Dialog.js`.
-- [ ] Publish and verify a fresh consumer install from the registry before updating consumers.
+- [ ] Inspect the packed tarball layout: JS, `.d.ts`, `styles.css`, `LICENSE`, and `"use client"` only in `components/Dialog/Dialog.js`.
+- [ ] Merge the version change to `main`, then push the matching tag `vX.Y.Z`.
+- [ ] Confirm the `Release` workflow succeeds and verify a fresh consumer install of `@0xd33p/ui@X.Y.Z` from GitHub Packages with a `read:packages` token.
 
 ## 7. Security Considerations
 
@@ -184,13 +190,13 @@ There are no runtime environment variables. Tooling defaults are fixed in worksp
 | Authentication | None; the package has no auth, session, cookie, or secret handling |
 | Authorization | None |
 | Data Encryption | Not applicable; no data store or network transport at runtime |
-| Key Security Practices | `"private": true` prevents accidental publish; React and Base UI are externalized to avoid duplicate runtime copies; server-safe modules stay free of hooks and client-only imports; only `Dialog` carries `"use client"`; no `dangerouslySetInnerHTML`; no telemetry |
+| Key Security Practices | Publishing runs only from matching `v*` tags after checks pass, using the repository-scoped `GITHUB_TOKEN` with `contents: read` and `packages: write`; no long-lived registry token is stored; React and Base UI are externalized to avoid duplicate runtime copies; server-safe modules stay free of hooks and client-only imports; only `Dialog` carries `"use client"`; no `dangerouslySetInnerHTML`; no telemetry |
 
 ### Package and supply chain
 
-- Runtime dependencies are limited to `@base-ui/react`; `react` and `react-dom` are peer dependencies. The root `bun.lock` is committed, and CI installs with `--frozen-lockfile`.
-- The package is `"private": true` at `0.1.0`; publishing is blocked until a maintainer deliberately chooses a registry target.
-- Every entry point is ESM with explicit `exports`; consumers cannot import internal source files through the package specifier.
+- Runtime dependencies are limited to `@base-ui/react`; `react` and `react-dom` are peer dependencies. The root `bun.lock` is committed, and CI and release install with `--frozen-lockfile`.
+- `@0xd33p/ui` is published to GitHub Packages under Apache-2.0. `publishConfig` targets `https://npm.pkg.github.com`, and the tarball ships `dist` and `LICENSE`.
+- Every entry point is ESM with explicit `exports`; consumers cannot import internal source files through the package specifier. GitHub Packages requires consumer authentication with a `read:packages` token supplied through `.npmrc`, which must not be committed.
 - Build and test scripts write temporary outputs under ignored workspace folders or `/tmp/opencode/design-system`; they do not contact external services.
 
 ### Rendering boundary and accessibility
@@ -246,15 +252,15 @@ bun run fixtures:check
 
 ## 9. Future Considerations / Roadmap
 
-- Publishing is not configured: `@tdb/ui` remains `"private": true` until a registry target and release process are chosen.
 - Phase 0 ships only `Button`, `Input`, `Field`, and `Dialog`; new components follow the same component, Storybook, and export steps.
-- A dedicated `@tdb/ui/next` adapter is not built; `Button`'s `render` prop covers Next `Link`, and an adapter is warranted only if more Next-specific behavior appears.
+- A dedicated `@0xd33p/ui/next` adapter is not built; `Button`'s `render` prop covers Next `Link`, and an adapter is warranted only if more Next-specific behavior appears.
 - Versioned package releases are the primary reuse mechanism for both React and Next consumers; a shadcn-style registry remains optional and is not part of the current workflow.
 - Fixture screenshots are saved for inspection but are not diffed against committed baselines; add visual regression only if it earns its maintenance cost.
 
 ## 10. Project Identification
 
-- **Project Name:** TDB UI (`@tdb/ui`)
+- **Project Name:** TDB UI (`@0xd33p/ui`)
+- **License:** Apache-2.0
 - **Repository URL:** <https://github.com/0xd33p/design-system>
 - **Primary Contact/Team:** Repository maintainers
 - **Date of Last Update:** 2026-12-28
@@ -266,7 +272,7 @@ bun run fixtures:check
 **Token**: A `--tdb-*` CSS custom property. Primitive tokens hold raw values; semantic tokens name roles (`--tdb-color-primary`, `--tdb-space-4`) that component styles consume.
 _Avoid_: design constant, style variable.
 
-**Component**: A React component exported from `@tdb/ui` with public props and types (`Button`, `Input`, `Field`, `Dialog`, `DialogClose`).
+**Component**: A React component exported from `@0xd33p/ui` with public props and types (`Button`, `Input`, `Field`, `Dialog`, `DialogClose`).
 _Avoid_: widget, control (use the component name).
 
 **Server-safe component**: A component module with no `"use client"` directive, hooks, or effects that a Next Server Component can import (`Button`, `Input`, `Field`).
@@ -278,10 +284,10 @@ _Avoid_: client component when referring to the package module itself.
 **Story**: A CSF story under `apps/docs/src/stories/` that documents a component state or interaction and may carry a `play` function.
 _Avoid_: demo, example.
 
-**Fixture**: A consumer app under `apps/fixtures/` that installs `@tdb/ui` through the workspace and is built and browser-checked as an external consumer would use it.
+**Fixture**: A consumer app under `apps/fixtures/` that installs `@0xd33p/ui` through the workspace and is built and browser-checked as an external consumer would use it.
 _Avoid_: sample app, playground.
 
-**Consumer**: An external React or Next.js application that installs `@tdb/ui` and imports its built exports.
+**Consumer**: An external React or Next.js application that installs `@0xd33p/ui` and imports its built exports.
 _Avoid_: client, user.
 
 ### Acronyms
@@ -298,12 +304,12 @@ _Avoid_: client, user.
 
 ## 12. Architectural Decisions
 
-- **One package for React and Next:** Next.js is React plus SSR/RSC, not a separate component library. A single versioned `@tdb/ui` package serves both, and package versioning is the primary reuse mechanism; a shadcn-style registry is optional. No `next/*` imports belong in the package.
+- **One package for React and Next:** Next.js is React plus SSR/RSC, not a separate component library. A single versioned `@0xd33p/ui` package serves both, and package versioning is the primary reuse mechanism; a shadcn-style registry is optional. No `next/*` imports belong in the package.
 - **RSC boundary by directive placement:** `"use client"` lives only on modules that need it (`Dialog`). `Button`, `Input`, and `Field` stay server-safe with no hooks or effects so Next Server Components can render them directly.
 - **Styling stack:** plain CSS, CSS Modules, CSS custom property tokens, and Base UI. No Tailwind and no shadcn/ui. Component styles declare `@layer tdb.components` and consume semantic tokens only; the stylesheet order is `tdb.reset, tdb.base, tdb.components`.
 - **Tokens and themes:** tokens start from the template green/ink palette. Light tokens live on `:root` / `[data-theme='light']`; dark tokens apply under an ancestor with `data-theme='dark'`. Apps opt into base typography and background through `.tdb-root`.
 - **Build and styles contract:** the package is ESM-only with per-module outputs and `.d.ts` files. CSS is emitted as one separate `dist/styles.css`; JS entry points never import CSS. React, ReactDOM, and Base UI are externalized.
 - **Field contract:** `Field` requires an explicit `id` and wires exactly one child control via `cloneElement`, including merged `aria-describedby`. It avoids `useId` and client boundaries so labels and descriptions render identically on the server.
 - **Dialog contract:** `Dialog` wraps Base UI's dialog primitive with tokenized CSS Modules, a built-in close button, optional footer, sizes, and controlled state. `DialogClose` delegates to Base UI and accepts `render` for custom buttons.
-- **Private package until a registry is chosen:** `packages/ui/package.json` keeps `"private": true` at `0.1.0` to prevent accidental publication. The tarball check uses a throwaway consumer to prove installability without publishing.
+- **GitHub Packages distribution:** `@0xd33p/ui` is published to GitHub Packages, not public npm, under Apache-2.0. The package name matches the `0xd33p` owner scope, `publishConfig` targets `https://npm.pkg.github.com`, and releases run only from matching `v*` tags through `.github/workflows/release.yml` using `GITHUB_TOKEN` with `contents: read` and `packages: write`. The tarball check uses a throwaway consumer to prove installability before release.
 - **Verification strategy:** Storybook 11 with CSF stories and `play` functions, axe checks for every story in both themes, React Vite and Next App Router consumer fixtures checked at 390px and 1440px in light and dark, and a packed-tarball consumer test covering layout, SSR rendering, and Vite build.

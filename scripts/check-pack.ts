@@ -72,7 +72,7 @@ writeFileSync(
       type: 'module',
       scripts: { build: 'tsc -p tsconfig.json && vite build' },
       dependencies: {
-        '@tdb/ui': `file:${tarballPath}`,
+        '@0xd33p/ui': `file:${tarballPath}`,
         react: '19.3.1',
         'react-dom': '19.3.1',
       },
@@ -143,8 +143,8 @@ writeFileSync(
   join(consumerDir, 'src/main.tsx'),
   `import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Button, Dialog, DialogClose, Field, Input } from '@tdb/ui'
-import '@tdb/ui/styles.css'
+import { Button, Dialog, DialogClose, Field, Input } from '@0xd33p/ui'
+import '@0xd33p/ui/styles.css'
 
 function App() {
   return (
@@ -176,7 +176,7 @@ writeFileSync(
   join(consumerDir, 'ssr-check.mjs'),
   `import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import { Button, Field, Input } from '@tdb/ui'
+import { Button, Field, Input } from '@0xd33p/ui'
 
 const html = renderToString(
   createElement(
@@ -207,21 +207,26 @@ console.log('SSR render check passed for Button, Field, Input')
 `,
 )
 
-console.log(`Packed @tdb/ui tarball: ${tarballPath}`)
+console.log(`Packed @0xd33p/ui tarball: ${tarballPath}`)
 run('bun', ['install'], consumerDir)
 
-const installedUiDir = join(consumerDir, 'node_modules/@tdb/ui')
+const installedUiDir = join(consumerDir, 'node_modules/@0xd33p/ui')
 const installedManifest = JSON.parse(
   readFileSync(join(installedUiDir, 'package.json'), 'utf8'),
-) as { name: string; version: string }
+) as { name: string; version: string; license: string }
 
-if (installedManifest.name !== '@tdb/ui' || installedManifest.version !== '0.1.0') {
+if (installedManifest.name !== '@0xd33p/ui' || installedManifest.version !== '0.1.0') {
   fail(
     `Unexpected installed package: ${installedManifest.name}@${installedManifest.version}`,
   )
 }
 
+if (installedManifest.license !== 'Apache-2.0') {
+  fail(`Unexpected installed license: ${installedManifest.license}`)
+}
+
 for (const file of [
+  'LICENSE',
   'dist/index.js',
   'dist/index.d.ts',
   'dist/styles.css',

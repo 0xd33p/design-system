@@ -16,10 +16,10 @@
       },
     },
     "apps/docs": {
-      "name": "@tdb/docs",
+      "name": "@0xd33p/docs",
       "version": "0.0.0",
       "dependencies": {
-        "@tdb/ui": "workspace:*",
+        "@0xd33p/ui": "workspace:*",
         "react": "19.3.1",
         "react-dom": "19.3.1",
       },
@@ -40,10 +40,10 @@
       },
     },
     "apps/fixtures/next-app": {
-      "name": "@tdb/fixture-next-app",
+      "name": "@0xd33p/fixture-next-app",
       "version": "0.0.0",
       "dependencies": {
-        "@tdb/ui": "workspace:*",
+        "@0xd33p/ui": "workspace:*",
         "next": "16.5.3",
         "react": "19.3.1",
         "react-dom": "19.3.1",
@@ -56,10 +56,10 @@
       },
     },
     "apps/fixtures/react-vite": {
-      "name": "@tdb/fixture-react-vite",
+      "name": "@0xd33p/fixture-react-vite",
       "version": "0.0.0",
       "dependencies": {
-        "@tdb/ui": "workspace:*",
+        "@0xd33p/ui": "workspace:*",
         "react": "19.3.1",
         "react-dom": "19.3.1",
       },
@@ -73,7 +73,7 @@
       },
     },
     "packages/ui": {
-      "name": "@tdb/ui",
+      "name": "@0xd33p/ui",
       "version": "0.1.0",
       "dependencies": {
         "@base-ui/react": "1.10.0",
@@ -488,13 +488,13 @@
 
     "@swc/helpers": ["@swc/helpers@0.5.24", "", {}, "sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg=="],
 
-    "@tdb/docs": ["@tdb/docs@workspace:apps/docs"],
+    "@0xd33p/docs": ["@0xd33p/docs@workspace:apps/docs"],
 
-    "@tdb/fixture-next-app": ["@tdb/fixture-next-app@workspace:apps/fixtures/next-app"],
+    "@0xd33p/fixture-next-app": ["@0xd33p/fixture-next-app@workspace:apps/fixtures/next-app"],
 
-    "@tdb/fixture-react-vite": ["@tdb/fixture-react-vite@workspace:apps/fixtures/react-vite"],
+    "@0xd33p/fixture-react-vite": ["@0xd33p/fixture-react-vite@workspace:apps/fixtures/react-vite"],
 
-    "@tdb/ui": ["@tdb/ui@workspace:packages/ui"],
+    "@0xd33p/ui": ["@0xd33p/ui@workspace:packages/ui"],
 
     "@tybys/wasm-util": ["@tybys/wasm-util@0.11.3", "", {}, "sha512-XH2aTATkLWMdOSvCl33Ntplqo75WQThGtsY1Qo7Fw7tMVh4HimC06fVYlZnErRZbBUNvmK5caxo3CZJxyHTsiQ=="],
 

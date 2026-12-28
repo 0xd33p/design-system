@@ -1,5 +1,5 @@
 {
-  "name": "@tdb/fixture-react-vite",
+  "name": "@0xd33p/fixture-react-vite",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@tdb/ui": "workspace:*",
+    "@0xd33p/ui": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

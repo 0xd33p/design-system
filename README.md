@@ -1,14 +1,14 @@
 # TDB UI
 
-`@tdb/ui` is a React 19 design system for React and Next.js apps. It ships plain CSS with CSS Modules, CSS custom property tokens, and [Base UI](https://base-ui.com) for accessible interactive behavior. No Tailwind, no shadcn/ui.
+`@0xd33p/ui` is a React 19 design system for React and Next.js apps. It ships plain CSS with CSS Modules, CSS custom property tokens, and [Base UI](https://base-ui.com) for accessible interactive behavior. No Tailwind, no shadcn/ui.
 
-The package is currently `"private": true` in `packages/ui/package.json` so it cannot be published accidentally while at `0.1.0`. Remove that flag only when a registry target is chosen.
+The package is published to GitHub Packages — not public npm — under the [Apache License 2.0](LICENSE).
 
 > **Purpose & maintenance:** This file is the project front door: what the package is, its feature highlights, quick start, consumption guide, and checks. Keep it short, scannable, and current; update it when user-facing components, stack versions, setup commands, exports, or doc links change, and delete stale lines. Do not duplicate the component and styling contracts, architecture, or acceptance checklist from [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/FEATURES.md](docs/FEATURES.md); link to them instead.
 
 ## 🎯 Goal
 
-Build a product-ready React design system (`@tdb/ui`) for React and Next.js consumers with world-class accessibility, stability, and operational readiness: safe defaults, clear package boundaries, strong verification, and production-grade tooling and documentation out of the box.
+Build a product-ready React design system (`@0xd33p/ui`) for React and Next.js consumers with world-class accessibility, stability, and operational readiness: safe defaults, clear package boundaries, strong verification, and production-grade tooling and documentation out of the box.
 
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs)
@@ -26,6 +26,7 @@ Build a product-ready React design system (`@tdb/ui`) for React and Next.js cons
 | ⚡ React and Next.js | One versioned package serves React and Next App Router; `Button`, `Input`, and `Field` render from Server Components; `"use client"` appears only in the Dialog module; no `next/*` imports |
 | 🧪 Storybook and a11y | Storybook 11 docs with light/dark toolbar, CSF stories and `play` interaction tests, a11y addon, and axe checks for every story in both themes |
 | 📦 Consumer fixtures and packaging | React + Vite and Next App Router fixtures at 390px and 1440px, plus a packed-tarball consumer check covering layout, Node SSR, and Vite build |
+| 🚀 Releases | Tag-triggered GitHub Actions release workflow that verifies the tag matches the package version, runs every check, and publishes `@0xd33p/ui` to GitHub Packages |
 | ✅ Quality gates | Oxlint, strict TypeScript, Vite builds, Playwright browser checks, Lefthook, Commitlint, GitHub Actions |
 
 ## 🧱 Tech stack
@@ -36,7 +37,7 @@ Build a product-ready React design system (`@tdb/ui`) for React and Next.js cons
 | Styling | Plain CSS, CSS Modules, CSS custom properties, `@layer` cascade layers |
 | Documentation | Storybook 11.1, CSF stories, Storybook test runner (Vitest browser + Playwright), axe |
 | Consumers | React + Vite fixture, Next 16.5 App Router fixture |
-| Tooling | Bun workspaces, Oxlint, Playwright, Lefthook, Commitlint, GitHub Actions |
+| Tooling | Bun workspaces, Oxlint, Playwright, Lefthook, Commitlint, GitHub Actions, GitHub Packages |
 
 ## 🚀 Quick start
 
@@ -47,7 +48,7 @@ Build a product-ready React design system (`@tdb/ui`) for React and Next.js cons
 
 ### Install and build
 
-Run from the repository root. Order matters: Storybook, fixtures, and checks consume `@tdb/ui` through its built `dist` exports.
+Run from the repository root. Order matters: Storybook, fixtures, and checks consume `@0xd33p/ui` through its built `dist` exports.
 
 ```sh
 bun install
@@ -66,19 +67,36 @@ Open <http://localhost:6106>.
 
 ```sh
 bun run build
-bun run --filter @tdb/fixture-react-vite dev
-bun run --filter @tdb/fixture-next-app dev
+bun run --filter @0xd33p/fixture-react-vite dev
+bun run --filter @0xd33p/fixture-next-app dev
 ```
 
 The React fixture runs on <http://127.0.0.1:4173> and the Next fixture on <http://127.0.0.1:4174>.
 
-## 📦 Consuming `@tdb/ui`
+## 📦 Consuming `@0xd33p/ui`
 
-Import the stylesheet once in your app entry (or root layout), then import components from the package root or subpaths (`@tdb/ui/button`, `@tdb/ui/input`, `@tdb/ui/field`, `@tdb/ui/dialog`).
+### Install from GitHub Packages
+
+`@0xd33p/ui` is hosted on GitHub Packages, not public npm. GitHub Packages requires authentication for npm installs, so create a GitHub token with `read:packages` (a classic personal access token for local use, or `GITHUB_TOKEN` with `packages: read` in GitHub Actions) and add a project `.npmrc`:
+
+```ini
+@0xd33p:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+Set `NODE_AUTH_TOKEN` to your token, then install:
+
+```sh
+bun add @0xd33p/ui
+# or
+npm install @0xd33p/ui
+```
+
+Do not commit the token. Import the stylesheet once in your app entry (or root layout), then import components from the package root or subpaths (`@0xd33p/ui/button`, `@0xd33p/ui/input`, `@0xd33p/ui/field`, `@0xd33p/ui/dialog`).
 
 ```tsx
-import '@tdb/ui/styles.css'
-import { Button, Dialog, DialogClose, Field, Input } from '@tdb/ui'
+import '@0xd33p/ui/styles.css'
+import { Button, Dialog, DialogClose, Field, Input } from '@0xd33p/ui'
 
 export function SignInForm({ emailError }: { emailError?: string }) {
   return (
@@ -113,7 +131,7 @@ export function SignInForm({ emailError }: { emailError?: string }) {
 
 ### Theming
 
-`@tdb/ui/styles.css` includes primitive and semantic tokens, a small reset, and component styles in `@layer tdb.reset, tdb.base, tdb.components`. Light tokens live on `:root`; dark tokens apply when an ancestor has `data-theme="dark"`. Set the attribute on `<html>`:
+`@0xd33p/ui/styles.css` includes primitive and semantic tokens, a small reset, and component styles in `@layer tdb.reset, tdb.base, tdb.components`. Light tokens live on `:root`; dark tokens apply when an ancestor has `data-theme="dark"`. Set the attribute on `<html>`:
 
 ```ts
 document.documentElement.dataset.theme = 'dark'
@@ -130,12 +148,12 @@ Add `class="tdb-root"` to the app root if you want the system font, text color, 
 
 ### Next.js App Router
 
-`@tdb/ui` builds per-module outputs with no `next/*` imports. Only interactive modules carry `"use client"`: currently `components/Dialog/Dialog.js`. `Button`, `Input`, and `Field` have no directive and render in Server Components; the Next fixture prerenders them in `app/page.tsx`.
+`@0xd33p/ui` builds per-module outputs with no `next/*` imports. Only interactive modules carry `"use client"`: currently `components/Dialog/Dialog.js`. `Button`, `Input`, and `Field` have no directive and render in Server Components; the Next fixture prerenders them in `app/page.tsx`.
 
-- Import `@tdb/ui/styles.css` once in `app/layout.tsx`.
+- Import `@0xd33p/ui/styles.css` once in `app/layout.tsx`.
 - Use `Button`, `Input`, and `Field` directly in Server Components. Event handlers still require a Client Component.
 - Render `Dialog` (and event-driven controls) from a file marked `"use client"`.
-- For links, pass a Next `Link` through `Button`'s `render` prop: `<Button variant="secondary" render={<Link href="/settings" />}>Settings</Button>`. A dedicated `@tdb/ui/next` adapter is not needed for this and remains an option if more Next-specific behavior is added later.
+- For links, pass a Next `Link` through `Button`'s `render` prop: `<Button variant="secondary" render={<Link href="/settings" />}>Settings</Button>`. A dedicated `@0xd33p/ui/next` adapter is not needed for this and remains an option if more Next-specific behavior is added later.
 
 ## 🧩 Adding a component
 
@@ -150,16 +168,18 @@ Add `class="tdb-root"` to the app root if you want the system font, text color, 
 | Command | Purpose |
 | --- | --- |
 | `bun run lint` | Oxlint |
-| `bun run typecheck` | Build `@tdb/ui`, then typecheck scripts and all workspaces |
-| `bun run build` | Build `@tdb/ui`: per-module ESM, `.d.ts`, `dist/styles.css` |
+| `bun run typecheck` | Build `@0xd33p/ui`, then typecheck scripts and all workspaces |
+| `bun run build` | Build `@0xd33p/ui`: per-module ESM, `.d.ts`, `dist/styles.css` |
 | `bun run build-storybook` | Build static Storybook into `apps/docs/storybook-static` |
 | `bun run test:storybook` | Storybook 11 test runner: play functions and a11y addon |
 | `bun run test:a11y` | Built Storybook checked with Playwright + axe in light and dark |
-| `bun run test:pack` | Pack `@tdb/ui`, install the tarball in a temp app, SSR + Vite build it |
+| `bun run test:pack` | Pack `@0xd33p/ui`, install the tarball in a temp app, SSR + Vite build it |
 | `bun run build:fixtures` | Build the React and Next consumer fixtures |
 | `bun run fixtures:check` | Serve both fixtures, verify styles/forms/dialog with Playwright, save screenshots under `/tmp/opencode/design-system/screenshots` |
 
 Run the checks from the repository root after `bun install` and `bunx playwright install chromium`. `fixtures:check` needs ports `4173` and `4174` to be free and stops the servers it starts. The same sequence runs in `.github/workflows/ci.yml`; the feature-by-feature acceptance checklist lives in [docs/FEATURES.md](docs/FEATURES.md).
+
+Pushing a tag `vX.Y.Z` that matches `packages/ui/package.json` triggers `.github/workflows/release.yml`, which reruns the checks and publishes `@0xd33p/ui` to GitHub Packages.
 
 ## 📚 Documentation
 
@@ -168,6 +188,10 @@ Run the checks from the repository root after `bun install` and `bunx playwright
 | [docs/FEATURES.md](docs/FEATURES.md) | Feature-by-feature acceptance checklist and current status |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Package contract, components, theming, verification environment, security, and domain language |
 | [AGENTS.md](AGENTS.md) | Agent working rules, commands, and documentation routing |
+
+## 📄 License
+
+[Apache License 2.0](LICENSE).
 
 ## Commits
 

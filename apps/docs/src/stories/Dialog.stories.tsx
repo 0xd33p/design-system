@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Button, Dialog, DialogClose } from '@tdb/ui'
+import { Button, Dialog, DialogClose } from '@0xd33p/ui'
 import {
   expect,
   screen,
