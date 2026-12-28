@@ -1,0 +1,33 @@
+{
+  "name": "tdb-design-system",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "apps/fixtures/*"
+  ],
+  "scripts": {
+    "build": "bun run --filter @tdb/ui build",
+    "build:fixtures": "bun run --filter @tdb/fixture-react-vite build && bun run --filter @tdb/fixture-next-app build",
+    "build-storybook": "bun run --filter @tdb/ui build && bun run --filter @tdb/docs build-storybook",
+    "fixtures:check": "bun run build && bun run build:fixtures && bun run scripts/check-fixtures.ts",
+    "lint": "oxlint",
+    "storybook": "bun run --filter @tdb/ui build && bun run --filter @tdb/docs storybook",
+    "test:a11y": "bun run --filter @tdb/ui build && bun run --filter @tdb/docs build-storybook && bun run scripts/check-a11y.ts",
+    "test:pack": "bun run --filter @tdb/ui build && bun run scripts/check-pack.ts",
+    "test:storybook": "bun run --filter @tdb/ui build && bun run --filter @tdb/docs test-storybook",
+    "typecheck": "tsc -p tsconfig.json && bun run --filter '*' typecheck"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/types": "^21.3.0",
+    "@types/node": "26.6.12",
+    "lefthook": "^2.3.3",
+    "oxlint": "1.99.0",
+    "playwright": "1.66.1",
+    "typescript": "7.1.2"
+  }
+}

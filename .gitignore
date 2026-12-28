@@ -1,0 +1,11 @@
+node_modules/
+dist/
+storybook-static/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+.DS_Store
+.playwright-mcp/
+*.tgz
