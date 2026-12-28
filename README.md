@@ -2,7 +2,7 @@
 
 `@0xd33p/ui` is a React 19 design system for React and Next.js apps. It ships plain CSS with CSS Modules, CSS custom property tokens, and [Base UI](https://base-ui.com) for accessible interactive behavior. No Tailwind, no shadcn/ui.
 
-The package is published to GitHub Packages — not public npm — under the [Apache License 2.0](LICENSE).
+The package is published to public npm as `@0xd33p/ui@0.2.0` under the [Apache License 2.0](LICENSE).
 
 > **Purpose & maintenance:** This file is the project front door: what the package is, its feature highlights, quick start, consumption guide, and checks. Keep it short, scannable, and current; update it when user-facing components, stack versions, setup commands, exports, or doc links change, and delete stale lines. Do not duplicate the component and styling contracts, architecture, or acceptance checklist from [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/FEATURES.md](docs/FEATURES.md); link to them instead.
 
@@ -26,7 +26,7 @@ Build a product-ready React design system (`@0xd33p/ui`) for React and Next.js c
 | ⚡ React and Next.js | One versioned package serves React and Next App Router; `Button`, `Input`, and `Field` render from Server Components; `"use client"` appears only in the Dialog module; no `next/*` imports |
 | 🧪 Storybook and a11y | Storybook 11 docs with light/dark toolbar, CSF stories and `play` interaction tests, a11y addon, and axe checks for every story in both themes |
 | 📦 Consumer fixtures and packaging | React + Vite and Next App Router fixtures at 390px and 1440px, plus a packed-tarball consumer check covering layout, Node SSR, and Vite build |
-| 🚀 Releases | Tag-triggered GitHub Actions release workflow that verifies the tag matches the package version, runs every check, and publishes `@0xd33p/ui` to GitHub Packages |
+| 🚀 Releases | Tag-triggered GitHub Actions release workflow that verifies the tag matches the package version, runs every check, and publishes `@0xd33p/ui` to public npm with trusted publishing (OIDC) |
 | ✅ Quality gates | Oxlint, strict TypeScript, Vite builds, Playwright browser checks, Lefthook, Commitlint, GitHub Actions |
 
 ## 🧱 Tech stack
@@ -37,7 +37,7 @@ Build a product-ready React design system (`@0xd33p/ui`) for React and Next.js c
 | Styling | Plain CSS, CSS Modules, CSS custom properties, `@layer` cascade layers |
 | Documentation | Storybook 11.1, CSF stories, Storybook test runner (Vitest browser + Playwright), axe |
 | Consumers | React + Vite fixture, Next 16.5 App Router fixture |
-| Tooling | Bun workspaces, Oxlint, Playwright, Lefthook, Commitlint, GitHub Actions, GitHub Packages |
+| Tooling | Bun workspaces, Oxlint, Playwright, Lefthook, Commitlint, GitHub Actions, npm trusted publishing |
 
 ## 🚀 Quick start
 
@@ -75,16 +75,9 @@ The React fixture runs on <http://127.0.0.1:4173> and the Next fixture on <http:
 
 ## 📦 Consuming `@0xd33p/ui`
 
-### Install from GitHub Packages
+### Install from npm
 
-`@0xd33p/ui` is hosted on GitHub Packages, not public npm. GitHub Packages requires authentication for npm installs, so create a GitHub token with `read:packages` (a classic personal access token for local use, or `GITHUB_TOKEN` with `packages: read` in GitHub Actions) and add a project `.npmrc`:
-
-```ini
-@0xd33p:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-```
-
-Set `NODE_AUTH_TOKEN` to your token, then install:
+`@0xd33p/ui` is published on public npm; no token or `.npmrc` authentication is needed:
 
 ```sh
 bun add @0xd33p/ui
@@ -92,7 +85,7 @@ bun add @0xd33p/ui
 npm install @0xd33p/ui
 ```
 
-Do not commit the token. Import the stylesheet once in your app entry (or root layout), then import components from the package root or subpaths (`@0xd33p/ui/button`, `@0xd33p/ui/input`, `@0xd33p/ui/field`, `@0xd33p/ui/dialog`).
+Import the stylesheet once in your app entry (or root layout), then import components from the package root or subpaths (`@0xd33p/ui/button`, `@0xd33p/ui/input`, `@0xd33p/ui/field`, `@0xd33p/ui/dialog`).
 
 ```tsx
 import '@0xd33p/ui/styles.css'
@@ -179,7 +172,7 @@ Add `class="tdb-root"` to the app root if you want the system font, text color, 
 
 Run the checks from the repository root after `bun install` and `bunx playwright install chromium`. `fixtures:check` needs ports `4173` and `4174` to be free and stops the servers it starts. The same sequence runs in `.github/workflows/ci.yml`; the feature-by-feature acceptance checklist lives in [docs/FEATURES.md](docs/FEATURES.md).
 
-Pushing a tag `vX.Y.Z` that matches `packages/ui/package.json` triggers `.github/workflows/release.yml`, which reruns the checks and publishes `@0xd33p/ui` to GitHub Packages.
+Pushing a tag `vX.Y.Z` that matches `packages/ui/package.json` triggers `.github/workflows/release.yml`, which reruns the checks and publishes `@0xd33p/ui` to public npm using trusted publishing (OIDC) with no stored token.
 
 ## 📚 Documentation
 

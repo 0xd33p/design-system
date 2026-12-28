@@ -88,10 +88,10 @@ The package is built once into `packages/ui/dist`; Storybook, the fixtures, and 
 
 ### 3.1 `@0xd33p/ui` package
 
-- **Name:** `@0xd33p/ui` (`0.1.0`, Apache-2.0)
+- **Name:** `@0xd33p/ui` (`0.2.0`, Apache-2.0)
 - **Description:** ESM-only React component library with TypeScript declarations, CSS Modules styles compiled into a single stylesheet, light and dark token themes, and Base UI behavior for interactive primitives.
 - **Technologies:** React 19.3, TypeScript 7.1, Vite 8.4, `@base-ui/react` 1.10
-- **Distribution:** GitHub Packages (`https://npm.pkg.github.com`), not public npm; the tarball ships `dist` and `LICENSE`, and consumers install through the `@0xd33p` scope with authentication
+- **Distribution:** public npm (`https://registry.npmjs.org`); the tarball ships `dist` and `LICENSE`, and consumers install `@0xd33p/ui` without a token or `.npmrc` authentication
 
 **Build and export contract:**
 
@@ -162,9 +162,9 @@ The package makes no network requests and integrates no external services. `reac
 
 | Field | Value |
 | --- | --- |
-| Distribution | One versioned GitHub Packages npm package (`@0xd33p/ui`), Apache-2.0, ESM-only with TypeScript declarations and a separate stylesheet export; not public npm |
-| Key Services Used | Bun workspaces, Vite library build, Storybook static build, Playwright Chromium, GitHub Actions, GitHub Packages |
-| CI/CD Pipeline | GitHub Actions `CI` runs lint, typecheck, build, Storybook build and tests, a11y, pack, fixture builds, and fixture browser checks; `Commitlint` validates commit headers; `Release` publishes matching `v*` tags to GitHub Packages after the same checks; Lefthook runs commitlint on `commit-msg` locally |
+| Distribution | One versioned public npm package (`@0xd33p/ui@0.2.0`), Apache-2.0, ESM-only with TypeScript declarations and a separate stylesheet export |
+| Key Services Used | Bun workspaces, Vite library build, Storybook static build, Playwright Chromium, GitHub Actions, npm public registry |
+| CI/CD Pipeline | GitHub Actions `CI` runs lint, typecheck, build, Storybook build and tests, a11y, pack, fixture builds, and fixture browser checks; `Commitlint` validates commit headers; `Release` publishes matching `v*` tags to public npm after the same checks using npm trusted publishing (OIDC); Lefthook runs commitlint on `commit-msg` locally |
 | Monitoring & Logging | No runtime service to monitor; CI, release, and local check command output only |
 
 ### Configuration
@@ -173,7 +173,7 @@ There are no runtime environment variables. Tooling defaults are fixed in worksp
 
 ### Release pipeline
 
-`.github/workflows/release.yml` runs on pushed `v*` tags with `contents: read` and `packages: write`. It verifies the tag matches `packages/ui/package.json`, installs with a frozen lockfile, installs Playwright Chromium, runs every check in [Checks](#checks), then configures npm authentication with `GITHUB_TOKEN` for `https://npm.pkg.github.com` and publishes `packages/ui` with `npm publish`. No long-lived registry token is stored.
+`.github/workflows/release.yml` runs on pushed `v*` tags with `contents: read` and `id-token: write`. It verifies the tag matches `packages/ui/package.json`, installs with a frozen lockfile, installs Playwright Chromium, runs every check in [Checks](#checks), configures Node 24 with `https://registry.npmjs.org` and an npm CLI at or above the trusted publishing minimum (`11.5.1`), then publishes `packages/ui` with `npm publish ./packages/ui` through npm trusted publishing (OIDC). No long-lived registry token is stored. The package on npmjs.com must trust this repository and `.github/workflows/release.yml`; the first publish of a new package is done manually before enablement.
 
 ### Release checklist
 
@@ -181,7 +181,7 @@ There are no runtime environment variables. Tooling defaults are fixed in worksp
 - [ ] Run every check in [Checks](#checks), including `bun run test:pack` and `bun run fixtures:check`.
 - [ ] Inspect the packed tarball layout: JS, `.d.ts`, `styles.css`, `LICENSE`, and `"use client"` only in `components/Dialog/Dialog.js`.
 - [ ] Merge the version change to `main`, then push the matching tag `vX.Y.Z`.
-- [ ] Confirm the `Release` workflow succeeds and verify a fresh consumer install of `@0xd33p/ui@X.Y.Z` from GitHub Packages with a `read:packages` token.
+- [ ] Confirm the `Release` workflow succeeds and verify a fresh consumer install of `@0xd33p/ui@X.Y.Z` from public npm without authentication.
 
 ## 7. Security Considerations
 
@@ -190,13 +190,13 @@ There are no runtime environment variables. Tooling defaults are fixed in worksp
 | Authentication | None; the package has no auth, session, cookie, or secret handling |
 | Authorization | None |
 | Data Encryption | Not applicable; no data store or network transport at runtime |
-| Key Security Practices | Publishing runs only from matching `v*` tags after checks pass, using the repository-scoped `GITHUB_TOKEN` with `contents: read` and `packages: write`; no long-lived registry token is stored; React and Base UI are externalized to avoid duplicate runtime copies; server-safe modules stay free of hooks and client-only imports; only `Dialog` carries `"use client"`; no `dangerouslySetInnerHTML`; no telemetry |
+| Key Security Practices | Publishing runs only from matching `v*` tags after checks pass, using npm trusted publishing (OIDC) with `contents: read` and `id-token: write`; no long-lived registry token is stored; React and Base UI are externalized to avoid duplicate runtime copies; server-safe modules stay free of hooks and client-only imports; only `Dialog` carries `"use client"`; no `dangerouslySetInnerHTML`; no telemetry |
 
 ### Package and supply chain
 
 - Runtime dependencies are limited to `@base-ui/react`; `react` and `react-dom` are peer dependencies. The root `bun.lock` is committed, and CI and release install with `--frozen-lockfile`.
-- `@0xd33p/ui` is published to GitHub Packages under Apache-2.0. `publishConfig` targets `https://npm.pkg.github.com`, and the tarball ships `dist` and `LICENSE`.
-- Every entry point is ESM with explicit `exports`; consumers cannot import internal source files through the package specifier. GitHub Packages requires consumer authentication with a `read:packages` token supplied through `.npmrc`, which must not be committed.
+- `@0xd33p/ui` is published to public npm under Apache-2.0. `publishConfig` sets `access` to `public`, and the tarball ships `dist` and `LICENSE`.
+- Every entry point is ESM with explicit `exports`; consumers cannot import internal source files through the package specifier. Consumers install from public npm without a token or `.npmrc` authentication.
 - Build and test scripts write temporary outputs under ignored workspace folders or `/tmp/opencode/design-system`; they do not contact external services.
 
 ### Rendering boundary and accessibility
@@ -311,5 +311,5 @@ _Avoid_: client, user.
 - **Build and styles contract:** the package is ESM-only with per-module outputs and `.d.ts` files. CSS is emitted as one separate `dist/styles.css`; JS entry points never import CSS. React, ReactDOM, and Base UI are externalized.
 - **Field contract:** `Field` requires an explicit `id` and wires exactly one child control via `cloneElement`, including merged `aria-describedby`. It avoids `useId` and client boundaries so labels and descriptions render identically on the server.
 - **Dialog contract:** `Dialog` wraps Base UI's dialog primitive with tokenized CSS Modules, a built-in close button, optional footer, sizes, and controlled state. `DialogClose` delegates to Base UI and accepts `render` for custom buttons.
-- **GitHub Packages distribution:** `@0xd33p/ui` is published to GitHub Packages, not public npm, under Apache-2.0. The package name matches the `0xd33p` owner scope, `publishConfig` targets `https://npm.pkg.github.com`, and releases run only from matching `v*` tags through `.github/workflows/release.yml` using `GITHUB_TOKEN` with `contents: read` and `packages: write`. The tarball check uses a throwaway consumer to prove installability before release.
+- **Public npm distribution:** `@0xd33p/ui` is published to public npm under Apache-2.0. The package name matches the `0xd33p` npm scope, `publishConfig` sets `access` to `public`, and releases run only from matching `v*` tags through `.github/workflows/release.yml` using npm trusted publishing (OIDC) with `contents: read` and `id-token: write` and no stored token. The tarball check uses a throwaway consumer to prove installability before release.
 - **Verification strategy:** Storybook 11 with CSF stories and `play` functions, axe checks for every story in both themes, React Vite and Next App Router consumer fixtures checked at 390px and 1440px in light and dark, and a packed-tarball consumer test covering layout, SSR rendering, and Vite build.

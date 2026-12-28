@@ -6,7 +6,7 @@ What the product does, for acceptance. Each row says what to do and what must ha
 
 ✅ in the code · 🟡 partly · ❌ not built. `Code` names the folders, so nothing is left out.
 
-The product is `@0xd33p/ui`, a React 19 design system package for React and Next.js App Router consumers. It ships plain CSS with CSS Modules, CSS custom property tokens, and Base UI primitives, with light and dark themes, four accessible components (`Button`, `Input`, `Field`, `Dialog` plus `DialogClose`), server-safe modules for React Server Components, Storybook 11 documentation and a11y checks, React and Next consumer fixtures, and a packed-tarball consumer check. The package is licensed under Apache-2.0 and published to GitHub Packages, not public npm, at `0.1.0`.
+The product is `@0xd33p/ui`, a React 19 design system package for React and Next.js App Router consumers. It ships plain CSS with CSS Modules, CSS custom property tokens, and Base UI primitives, with light and dark themes, four accessible components (`Button`, `Input`, `Field`, `Dialog` plus `DialogClose`), server-safe modules for React Server Components, Storybook 11 documentation and a11y checks, React and Next consumer fixtures, and a packed-tarball consumer check. The package is licensed under Apache-2.0 and published to public npm at `0.2.0`.
 
 ## Package and build
 
@@ -14,12 +14,12 @@ Code: `packages/ui`
 
 | | Feature | Try it | Accept when |
 | --- | --- | --- | --- |
-| ✅ | Package manifest and exports | Inspect `packages/ui/package.json`, then import from `@0xd33p/ui` and its component subpaths in a workspace consumer | Package is `@0xd33p/ui@0.1.0` with `"license": "Apache-2.0"` and no `"private"` flag, ESM-only, `files: ["dist", "LICENSE"]`; `publishConfig.registry` is `https://npm.pkg.github.com`; repository and homepage point to `0xd33p/design-system`; exports map exposes `.`, `./button`, `./input`, `./field`, `./dialog`, and `./styles.css` with `types` and `import` targets; `react` and `react-dom` are peers `>=19.0.0`; `@base-ui/react` is the runtime dependency |
+| ✅ | Package manifest and exports | Inspect `packages/ui/package.json`, then import from `@0xd33p/ui` and its component subpaths in a workspace consumer | Package is `@0xd33p/ui@0.2.0` with `"license": "Apache-2.0"` and no `"private"` flag, ESM-only, `files: ["dist", "LICENSE"]`; `publishConfig.access` is `public`; repository and homepage point to `0xd33p/design-system`; exports map exposes `.`, `./button`, `./input`, `./field`, `./dialog`, and `./styles.css` with `types` and `import` targets; `react` and `react-dom` are peers `>=19.0.0`; `@base-ui/react` is the runtime dependency |
 | ✅ | ESM build and declarations | Run `bun run build` and inspect `packages/ui/dist` | Vite emits per-module ESM JavaScript with sourcemaps and one `styles.css`; `tsc` emits matching `.d.ts` files; `dist/index.js` and `dist/index.d.ts` are present |
 | ✅ | Styles stay separate | Inspect `dist/index.js` and `dist/index.d.ts` | No JavaScript or declaration entry imports `.css`; consumers import `@0xd33p/ui/styles.css` explicitly |
 | ✅ | External dependencies | Inspect built JavaScript and run `bun run test:pack` | `react`, `react-dom`, and `@base-ui/react` are externalized rather than bundled; a consumer provides a single React instance |
 | ✅ | Packed tarball consumer | Run `bun run test:pack` | `bun pm pack` writes a tarball under `/tmp/opencode/design-system/pack-test`; a throwaway consumer installs it, verifies installed name/version, Apache-2.0 license, `LICENSE` file, and required dist files, renders `Button`, `Field`, and `Input` with Node SSR, and completes a Vite production build with tokens, layers, and component CSS |
-| ✅ | Publish to GitHub Packages | Push a matching `v*` tag or inspect `.github/workflows/release.yml` | Release workflow verifies the tag matches `packages/ui/package.json`, runs lint, typecheck, build, Storybook build and tests, a11y, pack, fixture build, and fixture checks, then publishes `@0xd33p/ui` to `https://npm.pkg.github.com` with `GITHUB_TOKEN` and permissions `contents: read` and `packages: write`; consumers install with scoped `.npmrc` authentication |
+| ✅ | Publish to public npm | Push a matching `v*` tag or inspect `.github/workflows/release.yml` | Release workflow verifies the tag matches `packages/ui/package.json`, runs lint, typecheck, build, Storybook build and tests, a11y, pack, fixture build, and fixture checks, then publishes `@0xd33p/ui` to `https://registry.npmjs.org` via npm trusted publishing (OIDC) with permissions `contents: read` and `id-token: write` and no stored token; consumers install without a token or `.npmrc` authentication |
 
 ## Components
 
@@ -96,7 +96,7 @@ Code: `apps/fixtures`, `scripts/check-fixtures.ts`, `scripts/check-pack.ts`
 | ✅ | Workspace tooling | Bun workspaces cover `packages/*`, `apps/*`, and `apps/fixtures/*`; dependencies are pinned and `bun.lock` is committed; shared strict TypeScript config and Oxlint config apply to all workspaces |
 | ✅ | Lint, typecheck, and build | `bun run lint`, `bun run typecheck`, and `bun run build` pass from the repository root |
 | ✅ | CI checks | `.github/workflows/ci.yml` installs with a frozen lockfile, installs Playwright Chromium with dependencies, and runs lint, typecheck, build, Storybook build, Storybook tests, a11y, pack, fixture builds, and fixture checks |
-| ✅ | Release workflow | `.github/workflows/release.yml` triggers on pushed `v*` tags, verifies the tag matches `packages/ui/package.json`, runs the full check suite, and publishes `packages/ui` to GitHub Packages with `GITHUB_TOKEN` (`contents: read`, `packages: write`) via `setup-node` registry authentication |
+| ✅ | Release workflow | `.github/workflows/release.yml` triggers on pushed `v*` tags, verifies the tag matches `packages/ui/package.json`, runs the full check suite, and publishes `packages/ui` to public npm via npm trusted publishing (OIDC) with `contents: read` and `id-token: write` and no stored token |
 | ✅ | License | Inspect `LICENSE`, `packages/ui/LICENSE`, root `package.json`, and `packages/ui/package.json` | Root and package carry the Apache License 2.0 text and `"license": "Apache-2.0"`; `packages/ui/LICENSE` is included in the packed tarball |
 | ✅ | Commit lint and hooks | `.github/workflows/commitlint.yml` validates commit headers from the baseline commit; `lefthook.yml` runs commitlint on `commit-msg` after `bunx lefthook install` |
 | ✅ | Documentation | `README.md`, `docs/ARCHITECTURE.md`, `docs/FEATURES.md`, `docs/agents/*.md`, and `AGENTS.md` follow the repository documentation maintenance rules |
@@ -109,4 +109,4 @@ Code: `apps/fixtures`, `scripts/check-fixtures.ts`, `scripts/check-pack.ts`
 - [ ] Verify the Next fixture server HTML contains Field label/description wiring and compiled Button classes, and that only `Dialog` carries `"use client"` in the built package.
 - [ ] Verify built package has no `next/*` imports and externalizes React and Base UI.
 - [ ] Verify packed tarball installs in a fresh consumer, renders with Node SSR, and builds with Vite.
-- [ ] Before a release: set the version in `packages/ui/package.json`, rerun every check, inspect the tarball, merge to `main`, and push the matching `vX.Y.Z` tag; confirm the Release workflow publishes `@0xd33p/ui` to GitHub Packages.
+- [ ] Before a release: set the version in `packages/ui/package.json`, rerun every check, inspect the tarball, merge to `main`, and push the matching `vX.Y.Z` tag; confirm the Release workflow publishes `@0xd33p/ui` to public npm.
