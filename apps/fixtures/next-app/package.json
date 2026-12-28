@@ -1,5 +1,5 @@
 {
-  "name": "@tdb/fixture-next-app",
+  "name": "@0xd33p/fixture-next-app",
   "private": true,
   "version": "0.0.0",
   "scripts": {
@@ -9,7 +9,7 @@
     "typecheck": "next typegen && tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@tdb/ui": "workspace:*",
+    "@0xd33p/ui": "workspace:*",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

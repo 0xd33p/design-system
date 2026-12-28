@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Field, Input, type FieldProps } from '@tdb/ui'
+import { Field, Input, type FieldProps } from '@0xd33p/ui'
 import { expect, within } from 'storybook/test'
 
 type FieldDemoProps = Omit<FieldProps, 'children'> & {

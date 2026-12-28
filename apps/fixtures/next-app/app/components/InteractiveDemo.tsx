@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { Button, Dialog, DialogClose, Field, Input } from '@tdb/ui'
+import { Button, Dialog, DialogClose, Field, Input } from '@0xd33p/ui'
 
 export function InteractiveDemo() {
   const [name, setName] = useState('')

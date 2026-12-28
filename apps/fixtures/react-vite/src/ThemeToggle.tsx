@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button } from '@tdb/ui'
+import { Button } from '@0xd33p/ui'
 
 type Theme = 'light' | 'dark'
 

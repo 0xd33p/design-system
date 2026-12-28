@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Button, Dialog, DialogClose, Field, Input } from '@tdb/ui'
+import { Button, Dialog, DialogClose, Field, Input } from '@0xd33p/ui'
 import { ThemeToggle } from './ThemeToggle'
 
 export function App() {
@@ -15,7 +15,7 @@ export function App() {
     <main className="page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">@tdb/ui · React + Vite</p>
+          <p className="eyebrow">@0xd33p/ui · React + Vite</p>
           <h1>Design system in practice</h1>
           <p className="lede">
             Buttons, inputs, fields, and dialogs built with semantic tokens and

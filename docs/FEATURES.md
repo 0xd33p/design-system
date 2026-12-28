@@ -6,7 +6,7 @@ What the product does, for acceptance. Each row says what to do and what must ha
 
 ✅ in the code · 🟡 partly · ❌ not built. `Code` names the folders, so nothing is left out.
 
-The product is `@tdb/ui`, a React 19 design system package for React and Next.js App Router consumers. It ships plain CSS with CSS Modules, CSS custom property tokens, and Base UI primitives, with light and dark themes, four accessible components (`Button`, `Input`, `Field`, `Dialog` plus `DialogClose`), server-safe modules for React Server Components, Storybook 11 documentation and a11y checks, React and Next consumer fixtures, and a packed-tarball consumer check. The package remains private at `0.1.0` until a registry target is chosen.
+The product is `@0xd33p/ui`, a React 19 design system package for React and Next.js App Router consumers. It ships plain CSS with CSS Modules, CSS custom property tokens, and Base UI primitives, with light and dark themes, four accessible components (`Button`, `Input`, `Field`, `Dialog` plus `DialogClose`), server-safe modules for React Server Components, Storybook 11 documentation and a11y checks, React and Next consumer fixtures, and a packed-tarball consumer check. The package is licensed under Apache-2.0 and published to GitHub Packages, not public npm, at `0.1.0`.
 
 ## Package and build
 
@@ -14,12 +14,12 @@ Code: `packages/ui`
 
 | | Feature | Try it | Accept when |
 | --- | --- | --- | --- |
-| ✅ | Package manifest and exports | Inspect `packages/ui/package.json`, then import from `@tdb/ui` and its component subpaths in a workspace consumer | Package is `@tdb/ui@0.1.0`, `"private": true`, ESM-only, `files: ["dist"]`; exports map exposes `.`, `./button`, `./input`, `./field`, `./dialog`, and `./styles.css` with `types` and `import` targets; `react` and `react-dom` are peers `>=19.0.0`; `@base-ui/react` is the runtime dependency |
+| ✅ | Package manifest and exports | Inspect `packages/ui/package.json`, then import from `@0xd33p/ui` and its component subpaths in a workspace consumer | Package is `@0xd33p/ui@0.1.0` with `"license": "Apache-2.0"` and no `"private"` flag, ESM-only, `files: ["dist", "LICENSE"]`; `publishConfig.registry` is `https://npm.pkg.github.com`; repository and homepage point to `0xd33p/design-system`; exports map exposes `.`, `./button`, `./input`, `./field`, `./dialog`, and `./styles.css` with `types` and `import` targets; `react` and `react-dom` are peers `>=19.0.0`; `@base-ui/react` is the runtime dependency |
 | ✅ | ESM build and declarations | Run `bun run build` and inspect `packages/ui/dist` | Vite emits per-module ESM JavaScript with sourcemaps and one `styles.css`; `tsc` emits matching `.d.ts` files; `dist/index.js` and `dist/index.d.ts` are present |
-| ✅ | Styles stay separate | Inspect `dist/index.js` and `dist/index.d.ts` | No JavaScript or declaration entry imports `.css`; consumers import `@tdb/ui/styles.css` explicitly |
+| ✅ | Styles stay separate | Inspect `dist/index.js` and `dist/index.d.ts` | No JavaScript or declaration entry imports `.css`; consumers import `@0xd33p/ui/styles.css` explicitly |
 | ✅ | External dependencies | Inspect built JavaScript and run `bun run test:pack` | `react`, `react-dom`, and `@base-ui/react` are externalized rather than bundled; a consumer provides a single React instance |
-| ✅ | Packed tarball consumer | Run `bun run test:pack` | `bun pm pack` writes a tarball under `/tmp/opencode/design-system/pack-test`; a throwaway consumer installs it, verifies installed name/version and required files, renders `Button`, `Field`, and `Input` with Node SSR, and completes a Vite production build with tokens, layers, and component CSS |
-| ❌ | Publish to a registry | None | Package is private and no registry or publish workflow is configured |
+| ✅ | Packed tarball consumer | Run `bun run test:pack` | `bun pm pack` writes a tarball under `/tmp/opencode/design-system/pack-test`; a throwaway consumer installs it, verifies installed name/version, Apache-2.0 license, `LICENSE` file, and required dist files, renders `Button`, `Field`, and `Input` with Node SSR, and completes a Vite production build with tokens, layers, and component CSS |
+| ✅ | Publish to GitHub Packages | Push a matching `v*` tag or inspect `.github/workflows/release.yml` | Release workflow verifies the tag matches `packages/ui/package.json`, runs lint, typecheck, build, Storybook build and tests, a11y, pack, fixture build, and fixture checks, then publishes `@0xd33p/ui` to `https://npm.pkg.github.com` with `GITHUB_TOKEN` and permissions `contents: read` and `packages: write`; consumers install with scoped `.npmrc` authentication |
 
 ## Components
 
@@ -37,7 +37,7 @@ Code: `packages/ui/src/components`
 | ✅ | DialogClose action | Open the Dialog Interactive and Footer close stories, or the React fixture | `DialogClose` closes the dialog; without `render` it uses `Button`; with `render` it closes dialog semantics around the custom element |
 | ✅ | Field stays server-safe | Inspect `packages/ui/src/components/Field/Field.tsx` and render the Next fixture page | `Field` uses no hooks, `useId`, effects, or browser globals; `Button` and `Input` likewise have no hooks; server rendering works without a client boundary |
 | ❌ | Additional components beyond Phase 0 | None | Phase 0 includes only Button, Input, Field, Dialog, and DialogClose |
-| ❌ | Dedicated `@tdb/ui/next` adapter | None | Not built; Next `Link` works through `Button`'s `render` prop |
+| ❌ | Dedicated `@0xd33p/ui/next` adapter | None | Not built; Next `Link` works through `Button`'s `render` prop |
 
 ## Theming and styles
 
@@ -59,7 +59,7 @@ Code: `packages/ui`, `apps/fixtures/next-app`, `scripts/check-pack.ts`, `scripts
 | --- | --- | --- | --- |
 | ✅ | Client directive placement | Run `bun run build` and scan `packages/ui/dist` for `"use client"` | Only `components/Dialog/Dialog.js` starts with `"use client"`; `Button`, `Input`, and `Field` emitted modules have no directive |
 | ✅ | No Next imports in package | Search `packages/ui/dist` for `next/` imports | Built package contains no `next/*` imports and has no Next dependency |
-| ✅ | Server-rendered components | Build and start the Next fixture (`bun run --filter @tdb/fixture-next-app build`, then its `start` script), request `/`, or run `bun run fixtures:check` | `app/page.tsx` renders `Button`, `Field`, and `Input` from a Server Component; initial HTML contains `id="server-email"`, matching `for="server-email"`, `aria-describedby="server-email-description"`, invalid `server-slug` wiring, and compiled Button classes |
+| ✅ | Server-rendered components | Build and start the Next fixture (`bun run --filter @0xd33p/fixture-next-app build`, then its `start` script), request `/`, or run `bun run fixtures:check` | `app/page.tsx` renders `Button`, `Field`, and `Input` from a Server Component; initial HTML contains `id="server-email"`, matching `for="server-email"`, `aria-describedby="server-email-description"`, invalid `server-slug` wiring, and compiled Button classes |
 | ✅ | Client interactions in Next | Open the Next fixture in a browser and use the theme toggle, form, and dialog | Stateful examples and `Dialog` live in `"use client"` modules; theme toggle switches `data-theme`; form submit shows the saved status; dialog opens, closes with Escape, and returns focus |
 | ✅ | Next Link via render | Click the "Jump to interactive demo" Button in the Next fixture | `Button` renders a Next `Link` through `render` as an anchor with button styling and the expected `href`, with no Next adapter package |
 | ✅ | SSR output from packed tarball | Run `bun run test:pack` | Node's `renderToString` from the installed tarball renders `Button`, `Field`, and `Input` with label `for`, control `id`, `aria-describedby`, and `required` wiring |
@@ -82,8 +82,8 @@ Code: `apps/fixtures`, `scripts/check-fixtures.ts`, `scripts/check-pack.ts`
 
 | | Feature | Try it | Accept when |
 | --- | --- | --- | --- |
-| ✅ | React + Vite fixture build | Run `bun run build:fixtures`, then serve the React fixture preview | The React fixture typechecks, builds with Vite against the workspace `@tdb/ui`, and renders Buttons, Fields, Input, and Dialog |
-| ✅ | Next App Router fixture build | Included in `bun run build:fixtures` | The Next fixture typechecks with Next typegen and completes `next build` against the workspace `@tdb/ui`; server and client modules separate as described above |
+| ✅ | React + Vite fixture build | Run `bun run build:fixtures`, then serve the React fixture preview | The React fixture typechecks, builds with Vite against the workspace `@0xd33p/ui`, and renders Buttons, Fields, Input, and Dialog |
+| ✅ | Next App Router fixture build | Included in `bun run build:fixtures` | The Next fixture typechecks with Next typegen and completes `next build` against the workspace `@0xd33p/ui`; server and client modules separate as described above |
 | ✅ | Fixture browser checks at 390px and 1440px | Run `bun run fixtures:check` with ports `4173` and `4174` free | Both production builds are served; in light and dark at 390px and 1440px the checks confirm token colors, button height/radius, input surface/radius, body background, no horizontal overflow, form submit status, dialog visibility/background/heading, Escape focus return, Cancel close, and no console/page errors |
 | ✅ | Fixture screenshots | Inspect `/tmp/opencode/design-system/screenshots` after `bun run fixtures:check` | Screenshots exist for both fixtures in light and dark at 390px and 1440px, plus dialog states |
 | ✅ | Fixture server cleanup | After `bun run fixtures:check`, check ports `4173` and `4174` | The check stops the fixture servers it started and fails if either port remains open; running with a busy port fails before starting |
@@ -96,6 +96,8 @@ Code: `apps/fixtures`, `scripts/check-fixtures.ts`, `scripts/check-pack.ts`
 | ✅ | Workspace tooling | Bun workspaces cover `packages/*`, `apps/*`, and `apps/fixtures/*`; dependencies are pinned and `bun.lock` is committed; shared strict TypeScript config and Oxlint config apply to all workspaces |
 | ✅ | Lint, typecheck, and build | `bun run lint`, `bun run typecheck`, and `bun run build` pass from the repository root |
 | ✅ | CI checks | `.github/workflows/ci.yml` installs with a frozen lockfile, installs Playwright Chromium with dependencies, and runs lint, typecheck, build, Storybook build, Storybook tests, a11y, pack, fixture builds, and fixture checks |
+| ✅ | Release workflow | `.github/workflows/release.yml` triggers on pushed `v*` tags, verifies the tag matches `packages/ui/package.json`, runs the full check suite, and publishes `packages/ui` to GitHub Packages with `GITHUB_TOKEN` (`contents: read`, `packages: write`) via `setup-node` registry authentication |
+| ✅ | License | Inspect `LICENSE`, `packages/ui/LICENSE`, root `package.json`, and `packages/ui/package.json` | Root and package carry the Apache License 2.0 text and `"license": "Apache-2.0"`; `packages/ui/LICENSE` is included in the packed tarball |
 | ✅ | Commit lint and hooks | `.github/workflows/commitlint.yml` validates commit headers from the baseline commit; `lefthook.yml` runs commitlint on `commit-msg` after `bunx lefthook install` |
 | ✅ | Documentation | `README.md`, `docs/ARCHITECTURE.md`, `docs/FEATURES.md`, `docs/agents/*.md`, and `AGENTS.md` follow the repository documentation maintenance rules |
 
@@ -107,4 +109,4 @@ Code: `apps/fixtures`, `scripts/check-fixtures.ts`, `scripts/check-pack.ts`
 - [ ] Verify the Next fixture server HTML contains Field label/description wiring and compiled Button classes, and that only `Dialog` carries `"use client"` in the built package.
 - [ ] Verify built package has no `next/*` imports and externalizes React and Base UI.
 - [ ] Verify packed tarball installs in a fresh consumer, renders with Node SSR, and builds with Vite.
-- [ ] Before any publish: choose a registry target, remove `"private": true`, set the version, and rerun every check.
+- [ ] Before a release: set the version in `packages/ui/package.json`, rerun every check, inspect the tarball, merge to `main`, and push the matching `vX.Y.Z` tag; confirm the Release workflow publishes `@0xd33p/ui` to GitHub Packages.

@@ -1,13 +1,24 @@
 {
-  "name": "@tdb/ui",
+  "name": "@0xd33p/ui",
   "version": "0.1.0",
-  "private": true,
+  "description": "TDB UI: accessible React 19 design system with CSS Modules, tokens, and Base UI primitives.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xd33p/design-system.git",
+    "directory": "packages/ui"
+  },
+  "homepage": "https://github.com/0xd33p/design-system#readme",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"
   ],
   "files": [
-    "dist"
+    "dist",
+    "LICENSE"
   ],
   "exports": {
     ".": {
