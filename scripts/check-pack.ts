@@ -147,6 +147,8 @@ writeFileSync(
   `import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Button, Dialog, DialogClose, Field, Input } from '@0xd33p/ui'
+import { Checkbox } from '@0xd33p/ui/checkbox'
+import { Textarea } from '@0xd33p/ui/textarea'
 import '@0xd33p/ui/styles.css'
 
 function App() {
@@ -156,6 +158,16 @@ function App() {
       <Field id="pack-email" label="Email" description="Packed package field" required>
         <Input type="email" placeholder="you@example.com" />
       </Field>
+      <Field id="pack-note" label="Note body" description="Packed textarea">
+        <Textarea rows={3} defaultValue="Packed note" />
+      </Field>
+      <Checkbox
+        id="pack-permission"
+        name="permissions"
+        value="monitoring:read"
+        label="Theo dõi sự kiện"
+        description="monitoring:read"
+      />
       <Dialog
         trigger={<Button variant="secondary">Open</Button>}
         title="Packed dialog"
@@ -179,7 +191,7 @@ writeFileSync(
   join(consumerDir, 'ssr-check.mjs'),
   `import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import { Button, Field, Input } from '@0xd33p/ui'
+import { Button, Checkbox, Field, Input, Textarea } from '@0xd33p/ui'
 
 const html = renderToString(
   createElement(
@@ -191,6 +203,17 @@ const html = renderToString(
       { id: 'ssr-email', label: 'Email', description: 'SSR help', required: true },
       createElement(Input, { type: 'email' }),
     ),
+    createElement(
+      Field,
+      { id: 'ssr-note', label: 'Note body', description: 'SSR help' },
+      createElement(Textarea, { rows: 3 }),
+    ),
+    createElement(Checkbox, {
+      id: 'ssr-permission',
+      label: 'Theo dõi sự kiện',
+      description: 'monitoring:read',
+      defaultChecked: true,
+    }),
   ),
 )
 
@@ -200,13 +223,21 @@ for (const expected of [
   'id="ssr-email"',
   'aria-describedby="ssr-email-description"',
   'required=""',
+  'for="ssr-note"',
+  'id="ssr-note"',
+  'aria-describedby="ssr-note-description"',
+  'id="ssr-permission"',
+  'type="checkbox"',
+  'checked=""',
+  'Theo dõi sự kiện',
+  'monitoring:read',
 ]) {
   if (!html.includes(expected)) {
     throw new Error('SSR output missing: ' + expected + ' in ' + html)
   }
 }
 
-console.log('SSR render check passed for Button, Field, Input')
+console.log('SSR render check passed for Button, Field, Input, Textarea, Checkbox')
 `,
 )
 
@@ -216,7 +247,12 @@ run('bun', ['install'], consumerDir)
 const installedUiDir = join(consumerDir, 'node_modules/@0xd33p/ui')
 const installedManifest = JSON.parse(
   readFileSync(join(installedUiDir, 'package.json'), 'utf8'),
-) as { name: string; version: string; license: string }
+) as {
+  name: string
+  version: string
+  license: string
+  exports: Record<string, unknown>
+}
 
 if (
   installedManifest.name !== uiPackage.name ||
@@ -231,6 +267,13 @@ if (installedManifest.license !== 'Apache-2.0') {
   fail(`Unexpected installed license: ${installedManifest.license}`)
 }
 
+if (
+  !installedManifest.exports['./textarea'] ||
+  !installedManifest.exports['./checkbox']
+) {
+  fail('Packed package exports are missing ./textarea or ./checkbox')
+}
+
 for (const file of [
   'LICENSE',
   'dist/index.js',
@@ -238,7 +281,19 @@ for (const file of [
   'dist/styles.css',
   'dist/components/Dialog/Dialog.js',
   'dist/components/Dialog/Dialog.d.ts',
+  'dist/components/Dialog/index.js',
   'dist/components/Button/Button.js',
+  'dist/components/Button/index.js',
+  'dist/components/Input/Input.js',
+  'dist/components/Input/index.js',
+  'dist/components/Field/Field.js',
+  'dist/components/Field/index.js',
+  'dist/components/Textarea/Textarea.js',
+  'dist/components/Textarea/Textarea.d.ts',
+  'dist/components/Textarea/index.js',
+  'dist/components/Checkbox/Checkbox.js',
+  'dist/components/Checkbox/Checkbox.d.ts',
+  'dist/components/Checkbox/index.js',
 ]) {
   if (!existsSync(join(installedUiDir, file))) {
     fail(`Packed package missing ${file}`)
@@ -297,7 +352,9 @@ const cssText = builtCss.map((file) => readFileSync(file, 'utf8')).join('\n')
 if (
   !cssText.includes('--tdb-color-primary') ||
   !cssText.includes('@layer tdb.components') ||
-  !cssText.includes('_button_')
+  !cssText.includes('_button_') ||
+  !cssText.includes('_textarea_') ||
+  !cssText.includes('_option_')
 ) {
   fail('Packed consumer CSS is missing tokens, layers, or component styles')
 }

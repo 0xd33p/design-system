@@ -29,7 +29,7 @@ This section maps the repository by architectural layer and major functional are
 .
 ├── packages/ui/                  # @0xd33p/ui package
 │   ├── src/
-│   │   ├── components/           # Button, Input, Field, Dialog
+│   │   ├── components/           # Button, Input, Textarea, Checkbox, Field, Dialog
 │   │   ├── styles/               # index.css, reset.css
 │   │   ├── tokens/               # tokens.css
 │   │   ├── lib/                  # cx helper
@@ -88,23 +88,25 @@ The package is built once into `packages/ui/dist`; Storybook, the fixtures, and 
 
 ### 3.1 `@0xd33p/ui` package
 
-- **Name:** `@0xd33p/ui` (`0.2.0`, Apache-2.0)
+- **Name:** `@0xd33p/ui` (`0.3.0`, Apache-2.0)
 - **Description:** ESM-only React component library with TypeScript declarations, CSS Modules styles compiled into a single stylesheet, light and dark token themes, and Base UI behavior for interactive primitives.
 - **Technologies:** React 19.3, TypeScript 7.1, Vite 8.4, `@base-ui/react` 1.10
 - **Distribution:** public npm (`https://registry.npmjs.org`); the tarball ships `dist` and `LICENSE`, and consumers install `@0xd33p/ui` without a token or `.npmrc` authentication
 
 **Build and export contract:**
 
-- `bun run build` runs the Vite library build and `tsc` declaration emit. `dist` contains per-module `.js` files, matching `.d.ts` files, sourcemaps, and one `dist/styles.css`.
-- The package `exports` map exposes the root and component subpaths (`@0xd33p/ui`, `@0xd33p/ui/button`, `@0xd33p/ui/input`, `@0xd33p/ui/field`, `@0xd33p/ui/dialog`) plus `@0xd33p/ui/styles.css`.
+- `bun run build` runs the Vite library build and `tsc` declaration emit. `dist` contains per-module `.js` files including each component `index.js`, matching `.d.ts` files, sourcemaps, and one `dist/styles.css`.
+- The package `exports` map exposes the root and component subpaths (`@0xd33p/ui`, `@0xd33p/ui/button`, `@0xd33p/ui/input`, `@0xd33p/ui/textarea`, `@0xd33p/ui/checkbox`, `@0xd33p/ui/field`, `@0xd33p/ui/dialog`) plus `@0xd33p/ui/styles.css`.
 - JavaScript entry points never import CSS. Consumers import `@0xd33p/ui/styles.css` once in the app entry or Next root layout.
 - `react`, `react-dom`, and `@base-ui/react` are externalized. `react` and `react-dom` are peer dependencies (`>=19.0.0`); `@base-ui/react` is the only runtime dependency.
-- `"use client"` is emitted only in `dist/components/Dialog/Dialog.js`. `Button`, `Input`, and `Field` carry no directive and have no `next/*` imports, so Next Server Components can render them.
+- `"use client"` is emitted only in `dist/components/Dialog/Dialog.js`. `Button`, `Input`, `Textarea`, `Checkbox`, and `Field` carry no directive and have no `next/*` imports, so Next Server Components can render them.
 
 | Component | Responsibility | Contract |
 | --- | --- | --- |
 | `Button` | Primary action control | Variants `primary \| secondary \| ghost \| danger`; sizes `sm \| md \| lg \| icon`; `loading` disables the button, sets `aria-busy`, and shows a spinner; `render` clones a custom element with button classes and ARIA state while `type` is not forwarded to that target; defaults to `type="button"` |
 | `Input` | Native input styling | Native input props; sizes `sm \| md \| lg`; `invalid` sets `aria-invalid` and `data-invalid`, respecting an explicit `aria-invalid` |
+| `Textarea` | Native multiline text styling | Native textarea props including `rows` and refs; sizes `sm \| md \| lg`; vertically resizable with a default minimum height; `invalid` sets `aria-invalid` and `data-invalid`, respecting an explicit `aria-invalid`; works as a `Field` child; server-safe |
+| `Checkbox` | Native checkbox option | Requires an explicit `id`, `label`, and optional `description`; native checkbox props and refs pass through; label association and accessible name include the visible label and secondary text; tokenized hover, checked, focus-visible, and disabled states; server-safe |
 | `Field` | Label, description, and error wiring | Requires an explicit `id`; clones its single child control with `id`, `required`, `aria-invalid`, and merged `aria-describedby` (`<id>-description`, `<id>-error`) while preserving the child's existing description; uses no hooks or `useId`, so it is server-safe; the child must accept those props |
 | `Dialog`, `DialogClose` | Modal dialog built on Base UI | Trigger, portal, backdrop, popup, title, description, close button, footer, sizes `sm \| md \| lg`, optional controlled `open` / `defaultOpen` / `onOpenChange`, and `closeLabel`; `DialogClose` closes the dialog and accepts `render` to wrap a `Button`; Base UI provides focus management, Escape, and outside-press behavior |
 
@@ -120,14 +122,14 @@ The package is built once into `packages/ui/dist`; Storybook, the fixtures, and 
 - **Name:** `@0xd33p/docs` under `apps/docs`
 - **Description:** Storybook 11 React + Vite documentation app for the package. CSF stories live under `apps/docs/src/stories/` and cover component states, variants, and interaction contracts.
 - **Technologies:** Storybook 11.1, `@storybook/react-vite`, `@storybook/addon-a11y`, `@storybook/addon-vitest`, Vitest 5.1 browser mode with Playwright Chromium
-- **Behavior:** the preview toolbar switches a global light/dark theme that sets `data-theme` and wraps stories in `.tdb-root`; the a11y addon runs with `test: 'error'`. Story `play` functions verify disabled/loading states, dialog open/close, Escape focus return, and Field ARIA wiring. The committed `apps/docs/.storybook/storybook.lock` records Storybook CLI runs and must not be edited by hand.
+- **Behavior:** the preview toolbar switches a global light/dark theme that sets `data-theme` and wraps stories in `.tdb-root`; the a11y addon runs with `test: 'error'`. Story `play` functions verify disabled/loading states, dialog open/close, Escape focus return, Field ARIA wiring, Textarea states, and Checkbox accessible names and checked/controlled states. The committed `apps/docs/.storybook/storybook.lock` records Storybook CLI runs and must not be edited by hand.
 
 ### 3.3 Consumer fixtures
 
 | Fixture | Description | What it proves |
 | --- | --- | --- |
 | `apps/fixtures/react-vite` | React + Vite app on port `4173` | Workspace import of `@0xd33p/ui` and `@0xd33p/ui/styles.css`, component rendering, theme toggle, form submission, and dialog interaction in a client-rendered app |
-| `apps/fixtures/next-app` | Next 16 App Router app on port `4174` | `Button`, `Input`, and `Field` render from a Server Component (`app/page.tsx`); `Dialog` and stateful examples live behind `"use client"` modules; `@0xd33p/ui/styles.css` is imported in `app/layout.tsx`; Next `Link` is passed through `Button`'s `render` prop |
+| `apps/fixtures/next-app` | Next 16 App Router app on port `4174` | `Button`, `Input`, `Textarea`, `Checkbox`, and `Field` render from a Server Component (`app/page.tsx`); `Dialog` and stateful examples live behind `"use client"` modules; `@0xd33p/ui/styles.css` is imported in `app/layout.tsx`; Next `Link` is passed through `Button`'s `render` prop |
 
 Both fixtures resolve `@0xd33p/ui` through the workspace and therefore consume its built `dist` exports. The browser check serves the production fixture builds rather than dev servers.
 
@@ -136,8 +138,8 @@ Both fixtures resolve `@0xd33p/ui` through the workspace and therefore consume i
 | Script | Purpose |
 | --- | --- |
 | `scripts/check-a11y.ts` | Serves the built static Storybook, renders every story in light and dark, runs axe, and fails on serious/critical violations or page errors |
-| `scripts/check-pack.ts` | Packs `@0xd33p/ui` into a temporary tarball under `/tmp/opencode/design-system/pack-test`, installs it in a throwaway consumer, checks the package layout, license, and RSC boundary, runs Node SSR rendering, and builds the consumer with Vite |
-| `scripts/check-fixtures.ts` | Serves both built fixtures on ports `4173` and `4174`, drives Chromium at 390px and 1440px in light and dark, checks styles, interactions, overflow, next SSR HTML, and writes screenshots under `/tmp/opencode/design-system/screenshots` |
+| `scripts/check-pack.ts` | Packs `@0xd33p/ui` into a temporary tarball under `/tmp/opencode/design-system/pack-test`, installs it in a throwaway consumer, checks the package layout, subpath exports, license, and RSC boundary, runs Node SSR rendering for the server-safe controls, and builds the consumer with Vite |
+| `scripts/check-fixtures.ts` | Serves both built fixtures on ports `4173` and `4174`, drives Chromium at 390px and 1440px in light and dark, checks styles, Textarea/Checkbox interactions, overflow, next SSR HTML, and writes screenshots under `/tmp/opencode/design-system/screenshots` |
 
 ## 4. Data Stores
 
@@ -162,7 +164,7 @@ The package makes no network requests and integrates no external services. `reac
 
 | Field | Value |
 | --- | --- |
-| Distribution | One versioned public npm package (`@0xd33p/ui@0.2.0`), Apache-2.0, ESM-only with TypeScript declarations and a separate stylesheet export |
+| Distribution | One versioned public npm package (`@0xd33p/ui@0.3.0`), Apache-2.0, ESM-only with TypeScript declarations and a separate stylesheet export |
 | Key Services Used | Bun workspaces, Vite library build, Storybook static build, Playwright Chromium, GitHub Actions, npm public registry |
 | CI/CD Pipeline | GitHub Actions `CI` runs lint, typecheck, build, Storybook build and tests, a11y, pack, fixture builds, and fixture browser checks; `Commitlint` validates commit headers; `Release` publishes matching `v*` tags to public npm after the same checks using npm trusted publishing (OIDC); Lefthook runs commitlint on `commit-msg` locally |
 | Monitoring & Logging | No runtime service to monitor; CI, release, and local check command output only |
@@ -201,7 +203,7 @@ There are no runtime environment variables. Tooling defaults are fixed in worksp
 
 ### Rendering boundary and accessibility
 
-- `Button`, `Input`, and `Field` are server-safe: they use no hooks, effects, or browser globals and contain no `"use client"` directive. Event handlers still require a Client Component on the consumer side.
+- `Button`, `Input`, `Textarea`, `Checkbox`, and `Field` are server-safe: they use no hooks, effects, or browser globals and contain no `"use client"` directive. Event handlers still require a Client Component on the consumer side.
 - `Dialog` is the only client module. It depends on Base UI for focus trapping, Escape handling, outside press, and restoring focus to the trigger; tests assert Escape and footer close return focus.
 - `Field` wires labels, required state, help text, and error text by explicit `id`, avoiding generated IDs so server and client markup match. It uses `cloneElement` on one child control; pass a control that accepts those props.
 - CSS is layered and token-prefixed; component class names are CSS Modules hashes. The package injects no global scripts or remote assets.
@@ -247,12 +249,12 @@ bun run fixtures:check
 1. Create `packages/ui/src/components/Name/` with `Name.tsx`, `Name.module.css`, and `index.ts`.
 2. Style with CSS Modules inside `@layer tdb.components`; use only semantic `--tdb-*` tokens, never color literals.
 3. Add `"use client"` only if the module uses hooks, context, or interactive Base UI primitives. Keep server-safe components free of hooks and effects.
-4. Export the component and its types from `packages/ui/src/index.ts`; add a subpath in `packages/ui/package.json` `exports` if it should be importable directly.
+4. Export the component and its types from `packages/ui/src/index.ts`; add an entry for its `index.ts` in `packages/ui/vite.config.ts`, and add a subpath in `packages/ui/package.json` `exports` if it should be importable directly.
 5. Add CSF stories under `apps/docs/src/stories/` covering states and interactions, then run the checks above.
 
 ## 9. Future Considerations / Roadmap
 
-- Phase 0 ships only `Button`, `Input`, `Field`, and `Dialog`; new components follow the same component, Storybook, and export steps.
+- The package ships `Button`, `Input`, `Textarea`, `Checkbox`, `Field`, `Dialog`, and `DialogClose`; new components follow the same component, Storybook, and export steps.
 - A dedicated `@0xd33p/ui/next` adapter is not built; `Button`'s `render` prop covers Next `Link`, and an adapter is warranted only if more Next-specific behavior appears.
 - Versioned package releases are the primary reuse mechanism for both React and Next consumers; a shadcn-style registry remains optional and is not part of the current workflow.
 - Fixture screenshots are saved for inspection but are not diffed against committed baselines; add visual regression only if it earns its maintenance cost.
@@ -272,10 +274,10 @@ bun run fixtures:check
 **Token**: A `--tdb-*` CSS custom property. Primitive tokens hold raw values; semantic tokens name roles (`--tdb-color-primary`, `--tdb-space-4`) that component styles consume.
 _Avoid_: design constant, style variable.
 
-**Component**: A React component exported from `@0xd33p/ui` with public props and types (`Button`, `Input`, `Field`, `Dialog`, `DialogClose`).
+**Component**: A React component exported from `@0xd33p/ui` with public props and types (`Button`, `Input`, `Textarea`, `Checkbox`, `Field`, `Dialog`, `DialogClose`).
 _Avoid_: widget, control (use the component name).
 
-**Server-safe component**: A component module with no `"use client"` directive, hooks, or effects that a Next Server Component can import (`Button`, `Input`, `Field`).
+**Server-safe component**: A component module with no `"use client"` directive, hooks, or effects that a Next Server Component can import (`Button`, `Input`, `Textarea`, `Checkbox`, `Field`).
 _Avoid_: server component (reserved for the Next.js module type).
 
 **Client module**: A module that starts with `"use client"` because it uses hooks, state, or interactive Base UI primitives (currently `Dialog`).
@@ -305,7 +307,7 @@ _Avoid_: client, user.
 ## 12. Architectural Decisions
 
 - **One package for React and Next:** Next.js is React plus SSR/RSC, not a separate component library. A single versioned `@0xd33p/ui` package serves both, and package versioning is the primary reuse mechanism; a shadcn-style registry is optional. No `next/*` imports belong in the package.
-- **RSC boundary by directive placement:** `"use client"` lives only on modules that need it (`Dialog`). `Button`, `Input`, and `Field` stay server-safe with no hooks or effects so Next Server Components can render them directly.
+- **RSC boundary by directive placement:** `"use client"` lives only on modules that need it (`Dialog`). `Button`, `Input`, `Textarea`, `Checkbox`, and `Field` stay server-safe with no hooks or effects so Next Server Components can render them directly.
 - **Styling stack:** plain CSS, CSS Modules, CSS custom property tokens, and Base UI. No Tailwind and no shadcn/ui. Component styles declare `@layer tdb.components` and consume semantic tokens only; the stylesheet order is `tdb.reset, tdb.base, tdb.components`.
 - **Tokens and themes:** tokens start from the template green/ink palette. Light tokens live on `:root` / `[data-theme='light']`; dark tokens apply under an ancestor with `data-theme='dark'`. Apps opt into base typography and background through `.tdb-root`.
 - **Build and styles contract:** the package is ESM-only with per-module outputs and `.d.ts` files. CSS is emitted as one separate `dist/styles.css`; JS entry points never import CSS. React, ReactDOM, and Base UI are externalized.

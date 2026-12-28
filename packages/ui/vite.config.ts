@@ -23,7 +23,15 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      entry: resolve(import.meta.dirname, 'src/index.ts'),
+      entry: [
+        resolve(import.meta.dirname, 'src/index.ts'),
+        resolve(import.meta.dirname, 'src/components/Button/index.ts'),
+        resolve(import.meta.dirname, 'src/components/Input/index.ts'),
+        resolve(import.meta.dirname, 'src/components/Textarea/index.ts'),
+        resolve(import.meta.dirname, 'src/components/Checkbox/index.ts'),
+        resolve(import.meta.dirname, 'src/components/Field/index.ts'),
+        resolve(import.meta.dirname, 'src/components/Dialog/index.ts'),
+      ],
       formats: ['es'],
       fileName: 'index',
       cssFileName: 'styles',
