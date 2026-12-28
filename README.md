@@ -150,7 +150,7 @@ Add `class="tdb-root"` to the app root if you want the system font, text color, 
 | Command | Purpose |
 | --- | --- |
 | `bun run lint` | Oxlint |
-| `bun run typecheck` | Typecheck scripts and all workspaces |
+| `bun run typecheck` | Build `@tdb/ui`, then typecheck scripts and all workspaces |
 | `bun run build` | Build `@tdb/ui`: per-module ESM, `.d.ts`, `dist/styles.css` |
 | `bun run build-storybook` | Build static Storybook into `apps/docs/storybook-static` |
 | `bun run test:storybook` | Storybook 11 test runner: play functions and a11y addon |
